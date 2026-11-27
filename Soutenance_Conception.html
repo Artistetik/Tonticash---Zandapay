@@ -1,0 +1,2817 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Zandapay — Chapitre Conception &amp; Implémentation</title>
+<style>
+  :root {
+    --green:  #1a6b3c;
+    --green2: #2d9653;
+    --light:  #f0f7f3;
+    --border: #ccc;
+    --code-bg:#1e1e2e;
+    --code-fg:#cdd6f4;
+    --text:   #1a1a2e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 12pt;
+    line-height: 1.8;
+    color: var(--text);
+    background: #ddd;
+  }
+
+  /* ── PAGE ── */
+  .page {
+    background: white;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 16px auto;
+    padding: 18mm 20mm 16mm;
+    box-shadow: 0 3px 18px rgba(0,0,0,.2);
+    position: relative;
+  }
+
+  /* ── COUVERTURE ── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 297mm;
+    gap: 0;
+  }
+  .cover .univ {
+    font-size: 11pt;
+    color: #555;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .cover .filiere {
+    font-size: 10pt;
+    color: #777;
+    margin-bottom: 32px;
+    font-style: italic;
+  }
+  .cover .logo-circle {
+    width: 80px; height: 80px;
+    background: linear-gradient(135deg, var(--green), var(--green2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+    box-shadow: 0 6px 24px rgba(26,107,60,.3);
+  }
+  .cover h1 {
+    font-size: 36pt;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+  }
+  .cover .tagline {
+    font-size: 11pt;
+    color: #888;
+    font-style: italic;
+    margin-bottom: 40px;
+  }
+  .cover .chapter-box {
+    border: 2px solid var(--green);
+    border-radius: 8px;
+    padding: 16px 44px;
+    margin-bottom: 40px;
+  }
+  .cover .chapter-box h2 {
+    font-size: 15pt;
+    color: var(--green);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .cover .chapter-box p {
+    font-size: 10pt;
+    color: #666;
+  }
+  .cover .meta {
+    font-size: 10pt;
+    color: #999;
+    border-top: 1px solid #ddd;
+    padding-top: 16px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* ── TITRES ── */
+  h1.chapter {
+    font-size: 20pt;
+    color: var(--green);
+    border-bottom: 3px solid var(--green);
+    padding-bottom: 8px;
+    margin-bottom: 20px;
+    font-variant: small-caps;
+    letter-spacing: 1px;
+  }
+  h2.section {
+    font-size: 14pt;
+    color: var(--green);
+    margin-top: 28px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--green);
+    padding-left: 10px;
+  }
+  h3.subsection {
+    font-size: 12pt;
+    color: #2d6a4f;
+    margin-top: 20px;
+    margin-bottom: 8px;
+    font-style: italic;
+    font-weight: 700;
+  }
+
+  /* ── TEXTE ── */
+  p {
+    text-align: justify;
+    margin-bottom: 10px;
+    hyphens: auto;
+  }
+  p + p { text-indent: 0; }
+
+  ul, ol {
+    margin: 8px 0 12px 24px;
+    line-height: 1.7;
+  }
+  li { margin-bottom: 4px; }
+
+  strong { color: #1a3c28; }
+  em { color: #2d6a4f; }
+
+  /* ── TABLEAUX ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10pt;
+    margin: 14px 0;
+  }
+  thead tr { background: var(--green); color: white; }
+  thead th { padding: 7px 10px; text-align: left; }
+  tbody tr:nth-child(even) { background: var(--light); }
+  tbody td { padding: 6px 10px; border-bottom: 1px solid #ddd; }
+  .table-caption {
+    font-size: 9pt;
+    color: #666;
+    text-align: center;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+
+  /* ── CODE ── */
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 6px;
+    margin: 10px 0;
+    overflow: hidden;
+    font-size: 8pt;
+  }
+  .code-label {
+    background: #313244;
+    color: #a6e3a1;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8pt;
+    padding: 5px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #45475a;
+  }
+  .code-label .lang { color: #89b4fa; }
+  .code-block pre {
+    color: var(--code-fg);
+    font-family: 'Consolas', 'Courier New', monospace;
+    padding: 12px 16px;
+    overflow-x: auto;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  /* Syntax colors */
+  .kw  { color: #cba6f7; }  /* keywords */
+  .fn  { color: #89b4fa; }  /* functions */
+  .st  { color: #a6e3a1; }  /* strings */
+  .cm  { color: #6c7086; font-style: italic; } /* comments */
+  .nb  { color: #fab387; }  /* numbers */
+  .cl  { color: #f38ba8; }  /* class names */
+  .vr  { color: #cdd6f4; }  /* variables */
+  .op  { color: #89dceb; }  /* operators/types */
+
+  /* ── NOTES & ENCADRÉS ── */
+  .note {
+    background: var(--light);
+    border-left: 4px solid var(--green);
+    padding: 10px 14px;
+    margin: 14px 0;
+    font-size: 10.5pt;
+    border-radius: 0 6px 6px 0;
+  }
+  .note strong { color: var(--green); }
+  .warning {
+    background: #fff8e6;
+    border-left: 4px solid #d4a017;
+    padding: 10px 14px;
+    margin: 14px 0;
+    font-size: 10.5pt;
+    border-radius: 0 6px 6px 0;
+  }
+  .schema-box {
+    margin: 14px 0;
+  }
+
+  /* ── PIED DE PAGE ── */
+  .footer {
+    position: absolute;
+    bottom: 10mm;
+    left: 22mm; right: 22mm;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: #aaa;
+    border-top: 1px solid #eee;
+    padding-top: 4px;
+  }
+  .footer .proj { font-weight: 600; color: #999; }
+
+  /* ── SÉPARATEUR DE SECTION ── */
+  .section-divider {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 24px 0;
+  }
+
+  /* ── BANNIÈRE IMPRESSION ── */
+  .print-banner {
+    background: linear-gradient(135deg, var(--green), var(--green2));
+    color: white;
+    text-align: center;
+    padding: 18px;
+    font-family: Arial, sans-serif;
+    margin-bottom: 16px;
+  }
+  .print-banner h3 { font-size: 13pt; margin-bottom: 4px; }
+  .print-banner p  { font-size: 10pt; opacity: .9; }
+  .print-banner kbd {
+    background: white; color: var(--green);
+    padding: 2px 8px; border-radius: 4px; font-weight: 700;
+  }
+
+  /* ── PRINT ── */
+  @media print {
+    /* Marges de la feuille A4 gérées par @page */
+    @page {
+      size: A4 portrait;
+      margin: 18mm 20mm 14mm;
+    }
+
+    body { background: white !important; }
+    .print-banner { display: none !important; }
+
+    /* Chaque bloc .page commence sur une nouvelle feuille imprimante.
+       Le contenu long déborde naturellement sur la feuille suivante
+       sans être coupé au milieu d'un élément. */
+    .page {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: auto !important;
+      min-height: 0 !important;
+      box-shadow: none !important;
+      background: white !important;
+      break-before: page;
+    }
+    .page:first-child { break-before: avoid; }
+
+    /* Pied de page : repositionné en flux normal (plus d'absolute) */
+    .page-footer {
+      position: static !important;
+      margin-top: 10mm;
+      border-top: 1px solid #eee;
+      padding-top: 4px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 8.5pt;
+      color: #aaa;
+    }
+
+    /* Couverture : occupe toute la hauteur */
+    .cover {
+      min-height: 245mm !important;
+      justify-content: center;
+    }
+
+    /* ── ÉVITER LES COUPURES À L'INTÉRIEUR DES BLOCS ── */
+    .code-block    { break-inside: avoid !important; overflow: visible !important; }
+    .note          { break-inside: avoid !important; }
+    .warning       { break-inside: avoid !important; }
+    table          { break-inside: avoid !important; }
+    svg            { break-inside: avoid !important; }
+    .table-caption { break-after:  avoid !important; }
+    .page          { position: static !important; }
+
+    /* Les titres restent avec leur contenu suivant */
+    h2.section    { break-after: avoid !important; }
+    h3.subsection { break-after: avoid !important; }
+
+    /* Texte : éviter les lignes orphelines/veuves */
+    p { orphans: 3; widows: 3; }
+  }
+</style>
+</head>
+<body>
+
+<div class="print-banner">
+  <h3>Zandapay — Chapitre Conception &amp; Implémentation</h3>
+  <p>Appuyez sur <kbd>Ctrl + P</kbd> → <strong>Enregistrer en PDF</strong> · Désactivez les en-têtes/pieds de page navigateur</p>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 1 — COUVERTURE
+══════════════════════════════════ -->
+<div class="page cover">
+  <p class="univ">Institut Supérieur des Sciences et Techniques</p>
+  <p class="filiere">Filière : Génie Logiciel &amp; Systèmes d'Information</p>
+
+  <div class="logo-circle">
+    <span style="color:white;font-size:36px;font-weight:900">Z</span>
+  </div>
+  <h1>Zandapay</h1>
+  <p class="tagline">Plateforme d'Épargne Collaborative</p>
+
+  <div class="chapter-box">
+    <h2>Chapitre IV — Conception &amp; Implémentation</h2>
+    <p>Architecture technique · Modèles de données · Algorithmes clés · Sécurité</p>
+  </div>
+
+  <div class="meta">
+    <p>Mémoire de fin de cycle &nbsp;·&nbsp; Année académique 2025–2026</p>
+    <p style="margin-top:6px;">Technologies : Laravel 12 · React 18 · TypeScript · MySQL · FedaPay</p>
+  </div>
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 1</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 2 — INTRO & ARCHITECTURE
+══════════════════════════════════ -->
+<div class="page">
+  <h1 class="chapter">Chapitre IV — Conception et Implémentation</h1>
+
+  <h2 class="section">4.1 Introduction</h2>
+  <p>
+    Ce chapitre décrit en détail les choix techniques effectués lors de la conception et du développement de
+    la plateforme <strong>Zandapay</strong>. Il présente l'architecture globale du système, les modèles de
+    données, les algorithmes fondamentaux, ainsi que les mécanismes de sécurité mis en place pour garantir
+    l'intégrité financière des utilisateurs.
+  </p>
+  <p>
+    Zandapay est une application web <em>full-stack</em> (qui gère à la fois la partie visible par
+    l'utilisateur ET la partie serveur qui stocke les données) permettant à des particuliers d'Afrique
+    de l'Ouest de gérer deux formes d'épargne collaborative : les <strong>cotisations individuelles</strong>
+    (épargne personnelle planifiée, comme une tirelire numérique) et les <strong>tontines de groupe</strong>
+    (chaque membre cotise chaque mois, et à tour de rôle l'un d'eux reçoit toute la cagnotte).
+    Les transactions financières s'effectuent via <strong>FedaPay</strong>, une passerelle de paiement
+    <em>Mobile Money</em> (paiement par téléphone) compatible avec les réseaux MTN, Moov et Celtiis du Bénin.
+  </p>
+
+  <h2 class="section">4.2 Architecture Technique Générale</h2>
+  <p>
+    L'application repose sur une architecture <strong>client-serveur découplée</strong>
+    (le site web et le serveur sont deux programmes séparés qui se parlent via internet), où le
+    <em>frontend</em> React (la partie visible dans le navigateur) communique exclusivement avec le
+    <em>backend</em> Laravel (le serveur) via une <em>API REST</em> (un ensemble d'adresses web
+    que le frontend appelle pour demander ou envoyer des données), sécurisée par des jetons
+    d'authentification — appelés <em>Bearer Tokens</em> (des codes secrets envoyés à chaque
+    requête pour prouver que l'utilisateur est bien connecté).
+  </p>
+
+  <svg viewBox="0 0 560 260" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="a1" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+        <polygon points="0,0 0,8 9,4" fill="#555"/>
+      </marker>
+    </defs>
+    <!-- CLIENT -->
+    <rect x="20" y="8" width="520" height="62" rx="12" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>
+    <text x="280" y="32" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="13" fill="#1a4f85">🖥️  CLIENT — Navigateur Web</text>
+    <text x="280" y="52" text-anchor="middle" font-family="Arial" font-size="10" fill="#1a4f85">React 18 + TypeScript  ·  Vite  ·  Zustand  ·  Axios  ·  ShadcnUI</text>
+    <!-- Arrow 1 + badge -->
+    <line x1="280" y1="70" x2="280" y2="96" stroke="#666" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="148" y="72" width="264" height="20" rx="10" fill="#fff" stroke="#6c8ebf" stroke-width="1"/>
+    <text x="280" y="86" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#1a4f85">🔒 HTTPS · Bearer Token Sanctum</text>
+    <!-- SERVER -->
+    <rect x="20" y="100" width="520" height="70" rx="12" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+    <text x="280" y="123" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="13" fill="#1a6b3c">⚙️  SERVEUR — API Laravel 12</text>
+    <text x="280" y="143" text-anchor="middle" font-family="Arial" font-size="10" fill="#1a6b3c">Controllers  ·  Services  ·  Models Eloquent  ·  MySQL 8</text>
+    <text x="280" y="160" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#2d6a4f">Middleware : Sanctum  ·  CORS  ·  Rate Limiting  ·  Maintenance</text>
+    <!-- Arrow 2 + badge -->
+    <line x1="280" y1="170" x2="280" y2="196" stroke="#666" stroke-width="2" marker-end="url(#a1)"/>
+    <rect x="140" y="172" width="280" height="20" rx="10" fill="#fff" stroke="#d6b656" stroke-width="1"/>
+    <text x="280" y="186" text-anchor="middle" font-family="Arial" font-size="9.5" fill="#7a4f00">💳 SDK PHP FedaPay · Webhook HMAC-SHA256</text>
+    <!-- FEDAPAY -->
+    <rect x="20" y="200" width="520" height="55" rx="12" fill="#ffe6cc" stroke="#d6b656" stroke-width="2"/>
+    <text x="280" y="222" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="13" fill="#7a4f00">💰  PASSERELLE PAIEMENT — FedaPay</text>
+    <text x="280" y="243" text-anchor="middle" font-family="Arial" font-size="10" fill="#7a4f00">Mobile Money : MTN  ·  Moov Money  ·  Celtiis Cash (Bénin)</text>
+  </svg>
+
+  <h3 class="subsection">4.2.1 Stack Technologique</h3>
+  <p class="table-caption">Tableau 1 — Technologies utilisées dans le projet Zandapay</p>
+  <table>
+    <thead><tr><th>Couche</th><th>Technologie</th><th>Version</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td>Backend</td><td>Laravel (PHP)</td><td>12.x / PHP 8.2</td><td>API REST, logique métier, ORM</td></tr>
+      <tr><td>Auth API</td><td>Laravel Sanctum</td><td>4.0</td><td>Tokens d'accès stateful/stateless</td></tr>
+      <tr><td>Base de données</td><td>MySQL</td><td>8.0</td><td>Persistance relationnelle</td></tr>
+      <tr><td>Frontend</td><td>React + TypeScript</td><td>18 / TS 5</td><td>Interface utilisateur SPA</td></tr>
+      <tr><td>Build</td><td>Vite</td><td>5.4</td><td>Bundler ultra-rapide</td></tr>
+      <tr><td>État global</td><td>Zustand</td><td>5.0</td><td>Gestion d'état côté client</td></tr>
+      <tr><td>HTTP Client</td><td>Axios</td><td>1.13</td><td>Requêtes API avec intercepteurs</td></tr>
+      <tr><td>UI Components</td><td>ShadcnUI + Tailwind CSS</td><td>—</td><td>Composants accessibles</td></tr>
+      <tr><td>Formulaires</td><td>React Hook Form + Zod</td><td>7.61</td><td>Validation schéma côté client</td></tr>
+      <tr><td>Paiement</td><td>FedaPay PHP SDK</td><td>0.4.7</td><td>Mobile Money West Africa</td></tr>
+      <tr><td>Vérification KYC</td><td>Didit (API v3)</td><td>—</td><td>Vérification d'identité (pièce d'identité + selfie)</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 2</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 3 — MODÈLE DE DONNÉES
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.3 Conception de la Base de Données</h2>
+  <p>
+    La base de données de Zandapay comprend <strong>13 tables principales</strong> reflétant les
+    entités métier du domaine financier. La conception privilégie l'<em>intégrité référentielle</em>,
+    la <em>traçabilité complète</em> de chaque opération financière, et la <em>séparation nette</em>
+    entre les fonds disponibles et les fonds engagés dans un plan. Parmi ces tables figurent notamment
+    <code>micro_loans</code> (prêts accordés) et <code>loan_repayments</code> (mensualités de remboursement),
+    ajoutées dans le cadre du module de micro-crédit (section 4.15).
+  </p>
+
+  <h3 class="subsection">4.3.1 Table <code>users</code> — Gestion des utilisateurs</h3>
+  <p>
+    La table <strong>users</strong> stocke les informations de chaque utilisateur. Une conception
+    particulièrement soignée a été apportée à la gestion du numéro de téléphone : celui-ci est
+    <strong>chiffré</strong> en base (via le système de chiffrement Laravel) pour protéger les données
+    personnelles, tout en maintenant un <strong>hash SHA-256</strong> non réversible permettant les
+    vérifications d'unicité sans déchiffrer.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>Migration — Table users</span><span class="lang">PHP / Laravel</span></div>
+    <pre><span class="cm">// database/migrations/create_users_table.php</span>
+<span class="fn">Schema</span>::<span class="fn">create</span>(<span class="st">'users'</span>, <span class="kw">function</span> (<span class="cl">Blueprint</span> <span class="vr">$table</span>) {
+    <span class="vr">$table</span>-><span class="fn">id</span>();
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'name'</span>);
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'email'</span>)-><span class="fn">unique</span>();
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'password'</span>);
+
+    <span class="cm">// Téléphone chiffré + hash pour vérification d'unicité</span>
+    <span class="vr">$table</span>-><span class="fn">text</span>(<span class="st">'phone'</span>)-><span class="fn">nullable</span>();
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'phone_hash'</span>)-><span class="fn">nullable</span>()-><span class="fn">unique</span>();
+
+    <span class="vr">$table</span>-><span class="fn">enum</span>(<span class="st">'role'</span>, [<span class="st">'user'</span>, <span class="st">'admin'</span>])-><span class="fn">default</span>(<span class="st">'user'</span>);
+    <span class="vr">$table</span>-><span class="fn">boolean</span>(<span class="st">'is_active'</span>)-><span class="fn">default</span>(<span class="kw">false</span>); <span class="cm">// Vrai après vérif. OTP</span>
+
+    <span class="cm">// Système OTP (inscription)</span>
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'otp_code'</span>, <span class="nb">6</span>)-><span class="fn">nullable</span>();
+    <span class="vr">$table</span>-><span class="fn">timestamp</span>(<span class="st">'otp_expires_at'</span>)-><span class="fn">nullable</span>();
+
+    <span class="cm">// Authentification à deux facteurs</span>
+    <span class="vr">$table</span>-><span class="fn">boolean</span>(<span class="st">'two_factor_enabled'</span>)-><span class="fn">default</span>(<span class="kw">false</span>);
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'two_factor_code'</span>)-><span class="fn">nullable</span>();
+    <span class="vr">$table</span>-><span class="fn">timestamp</span>(<span class="st">'two_factor_expires_at'</span>)-><span class="fn">nullable</span>();
+
+    <span class="cm">// Traçabilité des connexions</span>
+    <span class="vr">$table</span>-><span class="fn">timestamp</span>(<span class="st">'last_login_at'</span>)-><span class="fn">nullable</span>();
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'last_login_ip'</span>)-><span class="fn">nullable</span>();
+
+    <span class="vr">$table</span>-><span class="fn">softDeletes</span>(); <span class="cm">// Suppression logique</span>
+    <span class="vr">$table</span>-><span class="fn">timestamps</span>();
+
+    <span class="cm">// Vérification d'identité KYC — ajoutés via migration dédiée (2026_03_10)</span>
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'kyc_session_id'</span>)-><span class="fn">nullable</span>();
+    <span class="cm">// not_started | pending | approved | rejected | in_review</span>
+    <span class="vr">$table</span>-><span class="fn">string</span>(<span class="st">'kyc_status'</span>)-><span class="fn">nullable</span>();
+});</pre>
+  </div>
+
+  <h3 class="subsection">4.3.2 Table <code>wallets</code> — Portefeuille Dual-Balance</h3>
+  <p>
+    Le concept fondamental de Zandapay est le <strong>portefeuille à double solde</strong>. Chaque
+    utilisateur dispose d'un unique wallet comportant deux colonnes distinctes :
+  </p>
+  <ul>
+    <li><strong>available_balance</strong> : Fonds librement disponibles pour un retrait immédiat.</li>
+    <li><strong>locked_balance</strong> : Fonds bloqués et engagés dans un plan d'épargne actif.</li>
+  </ul>
+  <p>
+    Cette séparation est la pierre angulaire de la sécurité financière : un utilisateur ne peut
+    jamais retirer accidentellement des fonds déjà affectés à une cotisation.
+  </p>
+
+  <h3 class="subsection">4.3.3 Table <code>plans</code> — Plans d'Épargne Unifiés</h3>
+  <p>
+    Une conception remarquable du projet est d'avoir <strong>unifié dans une seule table</strong>
+    les cotisations individuelles (<em>type = 'individual'</em>) et les tontines de groupe
+    (<em>type = 'group'</em>). Ce choix simplifie les requêtes et permet une gestion centralisée
+    des états via une machine d'états partagée.
+  </p>
+
+  <p class="table-caption">Tableau 2 — Champs clés de la table <code>plans</code></p>
+  <table>
+    <thead><tr><th>Champ</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td>type</td><td>ENUM</td><td>'individual' ou 'group'</td></tr>
+      <tr><td>status</td><td>ENUM</td><td>pending → active → completed / frozen / cancelled</td></tr>
+      <tr><td>contribution_amount</td><td>DECIMAL</td><td>Montant par cotisation (FCFA)</td></tr>
+      <tr><td>target_amount</td><td>DECIMAL</td><td>Montant total cible calculé à la création</td></tr>
+      <tr><td>frequency</td><td>ENUM</td><td>daily / weekly / monthly</td></tr>
+      <tr><td>withdrawal_date</td><td>DATE</td><td>Date de déblocage des fonds</td></tr>
+      <tr><td>unlock_date</td><td>DATE</td><td>withdrawal_date + 1 jour (date réelle de disponibilité)</td></tr>
+      <tr><td>missed_contributions_count</td><td>INT</td><td>Compteur de cotisations manquées</td></tr>
+      <tr><td>frozen_at</td><td>TIMESTAMP</td><td>Date de gel du plan</td></tr>
+      <tr><td>rotation_order_draft</td><td>JSON</td><td>Ordre de rotation de la tontine</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 3</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 4 — AUTHENTIFICATION
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.4 Module d'Authentification et Sécurité</h2>
+  <p>
+    La sécurité des comptes utilisateurs est assurée par un système d'authentification multicouche
+    combinant : vérification par <em>OTP</em> (<em>One-Time Password</em> — code à 6 chiffres à
+    usage unique envoyé par email, valable seulement 10 minutes) à l'inscription, authentification
+    à deux facteurs optionnelle (<em>2FA</em> — une deuxième vérification en plus du mot de passe,
+    comme sur Gmail), et protection contre les attaques par force brute via <em>rate limiting</em>
+    (limitation du nombre de tentatives : après 5 essais échoués en 1 minute, l'accès est temporairement
+    bloqué).
+  </p>
+
+  <h3 class="subsection">4.4.1 Chiffrement du Numéro de Téléphone</h3>
+  <p>
+    Le numéro de téléphone constitue une donnée personnelle sensible au regard du RGPD. Son
+    stockage en clair en base de données représenterait un risque majeur en cas de fuite.
+    Zandapay applique le principe suivant : le numéro est <strong>chiffré via l'algorithme AES-256</strong>
+    (fourni nativement par Laravel), et un <strong>hash SHA-256 irréversible</strong> est calculé
+    séparément pour permettre la vérification d'unicité.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>Modèle User — Chiffrement téléphone</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// app/Models/User.php</span>
+
+<span class="cm">/**
+ * Mutateur : chiffre automatiquement le téléphone avant enregistrement.
+ * Laravel's encrypt() utilise AES-256-CBC avec une clé dérivée de APP_KEY.
+ */</span>
+<span class="kw">public function</span> <span class="fn">setPhoneAttribute</span>(<span class="vr">$value</span>): <span class="kw">void</span>
+{
+    <span class="kw">if</span> (!<span class="fn">empty</span>(<span class="vr">$value</span>)) {
+        <span class="vr">$this</span>->attributes[<span class="st">'phone'</span>] = <span class="fn">encrypt</span>(<span class="vr">$value</span>);
+    }
+}
+
+<span class="cm">/**
+ * Accesseur : déchiffre automatiquement à la lecture.
+ * La gestion d'exception couvre les données existantes non chiffrées.
+ */</span>
+<span class="kw">public function</span> <span class="fn">getPhoneAttribute</span>(<span class="vr">$value</span>): ?<span class="op">string</span>
+{
+    <span class="kw">if</span> (<span class="fn">empty</span>(<span class="vr">$value</span>)) <span class="kw">return</span> <span class="kw">null</span>;
+    <span class="kw">try</span> {
+        <span class="kw">return</span> <span class="fn">decrypt</span>(<span class="vr">$value</span>);
+    } <span class="kw">catch</span> (\<span class="cl">Exception</span> <span class="vr">$e</span>) {
+        <span class="cm">// Donnée non chiffrée (rétrocompatibilité)</span>
+        <span class="kw">return</span> <span class="fn">mb_check_encoding</span>(<span class="vr">$value</span>, <span class="st">'UTF-8'</span>) ? <span class="vr">$value</span> : <span class="kw">null</span>;
+    }
+}
+
+<span class="cm">/**
+ * Boot : recalcule le hash phone_hash à chaque modification du téléphone.
+ * normalizePhone() convertit en format E.164 (+229XXXXXXXX).
+ */</span>
+<span class="kw">protected static function</span> <span class="fn">boot</span>(): <span class="kw">void</span>
+{
+    <span class="kw">parent</span>::<span class="fn">boot</span>();
+    <span class="kw">static</span>::<span class="fn">saving</span>(<span class="kw">function</span> (<span class="vr">$user</span>) {
+        <span class="kw">if</span> (<span class="vr">$user</span>-><span class="fn">isDirty</span>(<span class="st">'phone'</span>) && <span class="vr">$user</span>->phone) {
+            <span class="vr">$normalized</span> = <span class="kw">self</span>::<span class="fn">normalizePhone</span>(<span class="vr">$user</span>->phone);
+            <span class="vr">$user</span>->phone_hash = <span class="fn">hash</span>(<span class="st">'sha256'</span>, <span class="vr">$normalized</span>);
+        }
+    });
+}</pre>
+  </div>
+
+  <div class="note">
+    <strong>Principe de séparation :</strong> Le hash <code>phone_hash</code> est utilisé pour toutes
+    les requêtes de recherche et d'unicité (<code>WHERE phone_hash = ?</code>), tandis que la colonne
+    <code>phone</code> chiffrée n'est déchiffrée qu'au moment de l'affichage ou de l'envoi d'un SMS.
+    Même en cas d'accès non autorisé à la base de données, les numéros restent illisibles.
+  </div>
+
+  <h3 class="subsection">4.4.2 Flux d'Inscription avec Vérification OTP</h3>
+  <p>
+    Le processus d'inscription comporte une étape de vérification obligatoire par code à usage
+    unique (OTP — <em>One-Time Password</em>) envoyé par email. Cela garantit la validité de
+    l'adresse email et protège contre la création de comptes factices.
+  </p>
+
+  <svg viewBox="0 0 560 310" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arq" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a4f85"/></marker>
+      <marker id="ars" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a6b3c"/></marker>
+    </defs>
+    <!-- Headers -->
+    <rect x="6" y="6" width="108" height="46" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="60" y="26" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#1a4f85">👤 Utilisateur</text>
+    <text x="60" y="44" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">Navigateur</text>
+
+    <rect x="202" y="6" width="128" height="46" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+    <text x="266" y="26" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#1a6b3c">⚙️ API Laravel</text>
+    <text x="266" y="44" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">Backend</text>
+
+    <rect x="430" y="6" width="124" height="46" rx="10" fill="#ffe6cc" stroke="#d6b656" stroke-width="1.5"/>
+    <text x="492" y="26" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#7a4f00">📧 Email</text>
+    <text x="492" y="44" text-anchor="middle" font-family="Arial" font-size="9" fill="#7a4f00">SMTP</text>
+
+    <!-- Lifelines -->
+    <line x1="60" y1="52" x2="60" y2="302" stroke="#6c8ebf" stroke-width="1" stroke-dasharray="4,4" opacity=".6"/>
+    <line x1="266" y1="52" x2="266" y2="302" stroke="#82b366" stroke-width="1" stroke-dasharray="4,4" opacity=".6"/>
+    <line x1="492" y1="52" x2="492" y2="302" stroke="#d6b656" stroke-width="1" stroke-dasharray="4,4" opacity=".6"/>
+
+    <!-- Step 1 → POST /register -->
+    <circle cx="24" cy="85" r="9" fill="#1a6b3c"/><text x="24" y="89" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">1</text>
+    <line x1="60" y1="85" x2="258" y2="85" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#arq)"/>
+    <text x="162" y="79" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">POST /auth/register  {name, email, phone, password}</text>
+
+    <!-- Step 2 API action -->
+    <rect x="232" y="93" width="160" height="28" rx="5" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="312" y="106" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">INSERT user (is_active = false)</text>
+    <text x="312" y="117" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">Génère OTP aléatoire · expire +10 min</text>
+
+    <!-- Step 3 → Email OTP -->
+    <circle cx="24" cy="140" r="9" fill="#1a6b3c"/><text x="24" y="144" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">2</text>
+    <line x1="266" y1="140" x2="484" y2="140" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#arq)"/>
+    <text x="378" y="134" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">Envoie email : "Votre code OTP est 635821"</text>
+
+    <!-- Step 4 ← 201 response -->
+    <circle cx="24" cy="166" r="9" fill="#1a6b3c"/><text x="24" y="170" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">3</text>
+    <line x1="262" y1="166" x2="68" y2="166" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ars)"/>
+    <text x="162" y="160" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">201 — {message: "Vérifiez votre email"}</text>
+
+    <!-- Email note -->
+    <rect x="424" y="174" width="136" height="22" rx="5" fill="#fff9c4" stroke="#d6b656" stroke-width="1"/>
+    <text x="492" y="189" text-anchor="middle" font-family="Arial" font-size="9" fill="#7a4f00">📩 Utilisateur lit son email</text>
+
+    <!-- Step 5 → verify-otp -->
+    <circle cx="24" cy="218" r="9" fill="#1a6b3c"/><text x="24" y="222" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">4</text>
+    <line x1="60" y1="218" x2="258" y2="218" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#arq)"/>
+    <text x="162" y="212" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">POST /auth/verify-otp  {email, otp: "635821"}</text>
+
+    <!-- Step 6 API verify action -->
+    <rect x="232" y="226" width="160" height="28" rx="5" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="312" y="239" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">Vérifie OTP + expiry</text>
+    <text x="312" y="250" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">UPDATE is_active=true · Supprime OTP</text>
+
+    <!-- Step 7 ← 200 token -->
+    <circle cx="24" cy="274" r="9" fill="#1a6b3c"/><text x="24" y="278" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">5</text>
+    <line x1="262" y1="274" x2="68" y2="274" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#ars)"/>
+    <text x="162" y="268" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">200 — {token: "eyJ...", user: {...}}  ✓ Compte activé</text>
+  </svg>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 4</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 5 — AUTH CODE + 2FA
+══════════════════════════════════ -->
+<div class="page">
+  <h3 class="subsection">4.4.3 Implémentation du Contrôleur d'Authentification</h3>
+
+  <div class="code-block">
+    <div class="code-label"><span>AuthController — register() et verifyOtp()</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// app/Http/Controllers/AuthController.php</span>
+
+<span class="kw">public function</span> <span class="fn">register</span>(<span class="cl">Request</span> <span class="vr">$request</span>): <span class="cl">JsonResponse</span>
+{
+    <span class="vr">$request</span>-><span class="fn">validate</span>([
+        <span class="st">'name'</span>     => <span class="st">'required|string|max:255'</span>,
+        <span class="st">'email'</span>    => <span class="st">'required|email|unique:users,email'</span>,
+        <span class="st">'phone'</span>    => <span class="st">'required|string'</span>,
+        <span class="st">'password'</span> => <span class="st">'required|min:8|confirmed'</span>,
+    ]);
+
+    <span class="cm">// Vérifie l'unicité du téléphone via son hash</span>
+    <span class="vr">$phoneHash</span> = <span class="fn">hash</span>(<span class="st">'sha256'</span>, <span class="cl">User</span>::<span class="fn">normalizePhone</span>(<span class="vr">$request</span>->phone));
+    <span class="kw">if</span> (<span class="cl">User</span>::<span class="fn">where</span>(<span class="st">'phone_hash'</span>, <span class="vr">$phoneHash</span>)-><span class="fn">exists</span>()) {
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'message'</span> => <span class="st">'Téléphone déjà utilisé'</span>], <span class="nb">422</span>);
+    }
+
+    <span class="vr">$otp</span> = <span class="fn">str_pad</span>(<span class="fn">random_int</span>(<span class="nb">0</span>, <span class="nb">999999</span>), <span class="nb">6</span>, <span class="st">'0'</span>, <span class="cl">STR_PAD_LEFT</span>);
+
+    <span class="vr">$user</span> = <span class="cl">User</span>::<span class="fn">create</span>([
+        <span class="st">'name'</span>        => <span class="vr">$request</span>->name,
+        <span class="st">'email'</span>       => <span class="vr">$request</span>->email,
+        <span class="st">'phone'</span>       => <span class="vr">$request</span>->phone, <span class="cm">// Auto-chiffré via mutateur</span>
+        <span class="st">'password'</span>    => <span class="fn">bcrypt</span>(<span class="vr">$request</span>->password),
+        <span class="st">'is_active'</span>   => <span class="kw">false</span>,
+        <span class="st">'otp_code'</span>    => <span class="vr">$otp</span>,
+        <span class="st">'otp_expires_at'</span> => <span class="fn">now</span>()-><span class="fn">addMinutes</span>(<span class="nb">10</span>),
+    ]);
+
+    <span class="cm">// Envoi de l'OTP par email</span>
+    <span class="fn">Mail</span>::<span class="fn">to</span>(<span class="vr">$user</span>->email)-><span class="fn">send</span>(<span class="kw">new</span> <span class="cl">OtpMail</span>(<span class="vr">$otp</span>, <span class="vr">$user</span>->name));
+
+    <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'message'</span> => <span class="st">'Compte créé. Vérifiez votre email.'</span>], <span class="nb">201</span>);
+}
+
+<span class="kw">public function</span> <span class="fn">verifyOtp</span>(<span class="cl">Request</span> <span class="vr">$request</span>): <span class="cl">JsonResponse</span>
+{
+    <span class="vr">$user</span> = <span class="cl">User</span>::<span class="fn">where</span>(<span class="st">'email'</span>, <span class="vr">$request</span>->email)-><span class="fn">first</span>();
+
+    <span class="kw">if</span> (!<span class="vr">$user</span> || <span class="vr">$user</span>->otp_code !== <span class="vr">$request</span>->otp) {
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'message'</span> => <span class="st">'Code invalide'</span>], <span class="nb">422</span>);
+    }
+
+    <span class="kw">if</span> (<span class="fn">now</span>()-><span class="fn">isAfter</span>(<span class="vr">$user</span>->otp_expires_at)) {
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'message'</span> => <span class="st">'Code expiré'</span>], <span class="nb">422</span>);
+    }
+
+    <span class="vr">$user</span>-><span class="fn">update</span>([
+        <span class="st">'is_active'</span>   => <span class="kw">true</span>,
+        <span class="st">'otp_code'</span>    => <span class="kw">null</span>,  <span class="cm">// Invalide l'OTP après usage</span>
+        <span class="st">'otp_expires_at'</span> => <span class="kw">null</span>,
+    ]);
+
+    <span class="vr">$token</span> = <span class="vr">$user</span>-><span class="fn">createToken</span>(<span class="st">'auth_token'</span>)-><span class="fn">plainTextToken</span>;
+
+    <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([
+        <span class="st">'token'</span> => <span class="vr">$token</span>,
+        <span class="st">'user'</span>  => <span class="vr">$user</span>,
+    ]);
+}</pre>
+  </div>
+
+  <h3 class="subsection">4.4.4 Rate Limiting — Protection Anti-Bruteforce</h3>
+  <p>
+    Pour contrer les attaques par force brute sur l'authentification et les codes OTP/2FA,
+    des limites de débit strictes sont appliquées au niveau du routeur Laravel :
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>routes/api.php — Rate Limiting</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// Inscription / Connexion : 5 tentatives par minute par IP</span>
+<span class="cl">Route</span>::<span class="fn">middleware</span>([<span class="st">'throttle:5,1'</span>])-><span class="fn">group</span>(<span class="kw">function</span> () {
+    <span class="cl">Route</span>::<span class="fn">post</span>(<span class="st">'/auth/register'</span>, [<span class="cl">AuthController</span>::<span class="kw">class</span>, <span class="st">'register'</span>]);
+    <span class="cl">Route</span>::<span class="fn">post</span>(<span class="st">'/auth/login'</span>,    [<span class="cl">AuthController</span>::<span class="kw">class</span>, <span class="st">'login'</span>]);
+});
+
+<span class="cm">// Envoi de code 2FA : 3 envois max par minute</span>
+<span class="cl">Route</span>::<span class="fn">middleware</span>([<span class="st">'throttle:3,1'</span>])-><span class="fn">post</span>(<span class="st">'/auth/2fa/send'</span>, ...);
+
+<span class="cm">// Vérification 2FA : 5 tentatives par minute (anti-enumération)</span>
+<span class="cl">Route</span>::<span class="fn">middleware</span>([<span class="st">'throttle:5,1'</span>])-><span class="fn">post</span>(<span class="st">'/auth/2fa/verify'</span>, ...);</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 5</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 6 — KYC DIDIT
+══════════════════════════════════ -->
+<div class="page">
+  <h3 class="subsection">4.4.5 Vérification d'Identité (KYC) — Intégration Didit</h3>
+  <p>
+    La conformité réglementaire des plateformes financières exige la vérification de l'identité des
+    utilisateurs (<em>Know Your Customer</em> — KYC). Zandapay intègre <strong>Didit</strong>,
+    un service tiers spécialisé dans la vérification d'identité en ligne. Ce processus suit le
+    même modèle que FedaPay : initiation côté serveur, redirection de l'utilisateur, puis
+    confirmation asynchrone via webhook.
+  </p>
+  <p>
+    Le flux se déroule en quatre étapes : <strong>①</strong> l'utilisateur initie la vérification
+    depuis ses paramètres ; <strong>②</strong> le serveur crée une session Didit et retourne une URL
+    de vérification ; <strong>③</strong> l'utilisateur complète la vérification sur le formulaire
+    Didit (pièce d'identité + selfie) ; <strong>④</strong> Didit envoie un webhook confirmant la
+    décision, et le statut <code>kyc_status</code> est mis à jour en base.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>KYCController — startVerification() &amp; webhook()</span><span class="lang">PHP</span></div>
+    <pre><span class="kw">public function</span> <span class="fn">startVerification</span>(<span class="cl">Request</span> <span class="vr">$request</span>): <span class="cl">JsonResponse</span>
+{
+    <span class="vr">$user</span> = <span class="vr">$request</span>-><span class="fn">user</span>();
+
+    <span class="kw">if</span> (<span class="vr">$user</span>->kyc_status === <span class="st">'approved'</span>) {
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'message'</span> => <span class="st">'Identité déjà vérifiée.'</span>], <span class="nb">400</span>);
+    }
+
+    <span class="cm">// Appel API Didit : crée une session de vérification unique</span>
+    <span class="vr">$response</span> = <span class="cl">Http</span>::<span class="fn">withHeaders</span>([<span class="st">'x-api-key'</span> => <span class="fn">config</span>(<span class="st">'services.didit.api_key'</span>)])
+        -><span class="fn">post</span>(<span class="st">'https://verification.didit.me/v3/session/'</span>, [
+            <span class="st">'workflow_id'</span> => <span class="fn">config</span>(<span class="st">'services.didit.workflow_id'</span>),
+            <span class="st">'callback'</span>    => <span class="fn">config</span>(<span class="st">'services.didit.callback_url'</span>),
+            <span class="st">'vendor_data'</span> => (<span class="op">string</span>) <span class="vr">$user</span>->id, <span class="cm">// Relie la session à l'utilisateur</span>
+        ]);
+
+    <span class="vr">$data</span> = <span class="vr">$response</span>-><span class="fn">json</span>();
+    <span class="vr">$user</span>-><span class="fn">update</span>([
+        <span class="st">'kyc_session_id'</span> => <span class="vr">$data</span>[<span class="st">'session_id'</span>],
+        <span class="st">'kyc_status'</span>     => <span class="st">'pending'</span>,
+    ]);
+
+    <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'verification_url'</span> => <span class="vr">$data</span>[<span class="st">'verification_url'</span>]]);
+}
+
+<span class="kw">public function</span> <span class="fn">webhook</span>(<span class="cl">Request</span> <span class="vr">$request</span>): <span class="cl">JsonResponse</span>
+{
+    <span class="cm">// Signature HMAC + horodatage : rejet si la requête date de plus de 5 minutes</span>
+    <span class="kw">if</span> (!<span class="vr">$this</span>-><span class="fn">verifySignature</span>(<span class="vr">$request</span>-><span class="fn">getContent</span>(),
+            <span class="vr">$request</span>-><span class="fn">header</span>(<span class="st">'x-signature-v2'</span>),
+            <span class="vr">$request</span>-><span class="fn">header</span>(<span class="st">'x-timestamp'</span>))) {
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'error'</span> => <span class="st">'Invalid signature'</span>], <span class="nb">401</span>);
+    }
+
+    <span class="vr">$user</span>   = <span class="cl">User</span>::<span class="fn">find</span>(<span class="vr">$request</span>-><span class="fn">json</span>(<span class="st">'vendor_data'</span>));
+    <span class="vr">$status</span> = <span class="fn">strtolower</span>(<span class="vr">$request</span>-><span class="fn">json</span>(<span class="st">'status'</span>));
+
+    <span class="cm">// Mapping statuts Didit → statuts internes Zandapay</span>
+    <span class="vr">$statusMap</span> = [
+        <span class="st">'approved'</span>  => <span class="st">'approved'</span>,
+        <span class="st">'declined'</span>  => <span class="st">'rejected'</span>,
+        <span class="st">'in review'</span> => <span class="st">'in_review'</span>,
+        <span class="st">'expired'</span>   => <span class="st">'not_started'</span>,
+        <span class="st">'abandoned'</span> => <span class="st">'not_started'</span>,
+    ];
+    <span class="vr">$user</span>-><span class="fn">update</span>([<span class="st">'kyc_status'</span> => <span class="vr">$statusMap</span>[<span class="vr">$status</span>] ?? <span class="st">'pending'</span>]);
+
+    <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'received'</span> => <span class="kw">true</span>]);
+}</pre>
+  </div>
+
+  <p class="table-caption">Tableau — Mapping des statuts KYC Didit → Zandapay</p>
+  <table>
+    <thead><tr><th>Statut Didit</th><th>Statut Zandapay</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td>approved</td><td>approved</td><td>Identité vérifiée et validée</td></tr>
+      <tr><td>declined</td><td>rejected</td><td>Vérification refusée (document invalide, non-concordance...)</td></tr>
+      <tr><td>in review / in_review</td><td>in_review</td><td>En cours d'analyse manuelle par Didit</td></tr>
+      <tr><td>expired / abandoned</td><td>not_started</td><td>Session expirée ou abandonnée — peut recommencer</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Sécurité :</strong> Comme pour FedaPay, le webhook Didit est sécurisé par une signature
+    HMAC-SHA256 (<code>x-signature-v2</code>) couplée à un horodatage (<code>x-timestamp</code>).
+    Toute requête datant de plus de 5 minutes est rejetée pour prévenir les attaques par rejeu.
+    En cas d'indisponibilité du webhook (développement local), la route
+    <code>GET /kyc/refresh-status</code> permet d'interroger l'API Didit directement.
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 6</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 7 — WALLET SERVICE
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.5 Module Portefeuille (WalletService)</h2>
+  <p>
+    Le <strong>WalletService</strong> est le composant central de toute opération financière dans
+    Zandapay. Il incarne le principe de <em>Single Responsibility</em> : toute modification du
+    solde d'un utilisateur doit obligatoirement passer par ce service, jamais directement par le
+    modèle Wallet. Cette règle architecturale garantit que chaque opération génère une
+    <strong>Transaction immuable</strong> servant de journal comptable.
+  </p>
+
+  <h3 class="subsection">4.5.1 Opérations Atomiques avec Gestion des Accès Concurrents</h3>
+  <p>
+    La problématique centrale des systèmes financiers est la <strong>condition de course</strong>
+    (<em>race condition</em>) : si deux processus lisent le même solde simultanément, chacun peut
+    créditer le même montant, conduisant à une incohérence. Zandapay résout ce problème via
+    <code>lockForUpdate()</code>, une instruction SQL (<code>SELECT ... FOR UPDATE</code>) qui pose
+    un verrou exclusif sur la ligne pendant la transaction.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>WalletService — credit() avec verrou transactionnel</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// app/Services/WalletService.php</span>
+
+<span class="cm">/**
+ * Crédite le portefeuille après confirmation d'un paiement FedaPay.
+ * Garanties : atomicité totale + protection contre race conditions.
+ *
+ * @param User   $user         Propriétaire du wallet
+ * @param int    $amount       Montant en FCFA (centimes entiers)
+ * @param string $fedaReference Identifiant unique FedaPay (idempotence)
+ */</span>
+<span class="kw">public function</span> <span class="fn">credit</span>(<span class="cl">User</span> <span class="vr">$user</span>, <span class="op">int</span> <span class="vr">$amount</span>, <span class="op">string</span> <span class="vr">$fedaReference</span>): <span class="cl">Transaction</span>
+{
+    <span class="kw">return</span> <span class="cl">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () <span class="kw">use</span> (<span class="vr">$user</span>, <span class="vr">$amount</span>, <span class="vr">$fedaReference</span>) {
+
+        <span class="cm">// lockForUpdate() = SELECT ... FOR UPDATE (verrou exclusif)</span>
+        <span class="cm">// Bloque toute autre transaction sur cette ligne jusqu'à commit()</span>
+        <span class="vr">$wallet</span> = <span class="cl">Wallet</span>::<span class="fn">where</span>(<span class="st">'user_id'</span>, <span class="vr">$user</span>->id)
+            -><span class="fn">lockForUpdate</span>()
+            -><span class="fn">firstOrCreate</span>(
+                [<span class="st">'user_id'</span> => <span class="vr">$user</span>->id],
+                [<span class="st">'available_balance'</span> => <span class="nb">0</span>, <span class="st">'locked_balance'</span> => <span class="nb">0</span>]
+            );
+
+        <span class="vr">$balanceBefore</span> = <span class="vr">$wallet</span>->available_balance;
+        <span class="vr">$balanceAfter</span>  = <span class="vr">$balanceBefore</span> + <span class="vr">$amount</span>;
+
+        <span class="cm">// Mise à jour du solde</span>
+        <span class="vr">$wallet</span>-><span class="fn">update</span>([<span class="st">'available_balance'</span> => <span class="vr">$balanceAfter</span>]);
+
+        <span class="cm">// Crée la trace comptable immuable</span>
+        <span class="kw">return</span> <span class="cl">Transaction</span>::<span class="fn">create</span>([
+            <span class="st">'user_id'</span>        => <span class="vr">$user</span>->id,
+            <span class="st">'wallet_id'</span>      => <span class="vr">$wallet</span>->id,
+            <span class="st">'type'</span>           => <span class="st">'deposit'</span>,
+            <span class="st">'amount'</span>         => <span class="vr">$amount</span>,
+            <span class="st">'balance_before'</span> => <span class="vr">$balanceBefore</span>,
+            <span class="st">'balance_after'</span>  => <span class="vr">$balanceAfter</span>,
+            <span class="st">'status'</span>         => <span class="st">'completed'</span>,
+            <span class="st">'feda_reference'</span> => <span class="vr">$fedaReference</span>,
+        ]);
+    }); <span class="cm">// Commit automatique → verrou libéré</span>
+}</pre>
+  </div>
+
+  <h3 class="subsection">4.5.2 Cycle de Vie des Fonds (Schéma de Flux)</h3>
+
+  <svg viewBox="0 0 560 130" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="aw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#555"/></marker>
+    </defs>
+    <!-- Node 1: FedaPay -->
+    <rect x="4" y="38" width="92" height="50" rx="10" fill="#ffe6cc" stroke="#d6b656" stroke-width="1.5"/>
+    <text x="50" y="58" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#7a4f00">💳 FedaPay</text>
+    <text x="50" y="72" text-anchor="middle" font-family="Arial" font-size="8" fill="#7a4f00">Paiement</text>
+    <text x="50" y="83" text-anchor="middle" font-family="Arial" font-size="8" fill="#7a4f00">confirmé</text>
+
+    <!-- Arrow 1 -->
+    <line x1="96" y1="63" x2="116" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#aw)"/>
+    <text x="106" y="57" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">credit()</text>
+
+    <!-- Node 2: Available balance -->
+    <rect x="118" y="28" width="100" height="70" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+    <text x="168" y="52" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#1a6b3c">available</text>
+    <text x="168" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">_balance</text>
+    <text x="168" y="82" text-anchor="middle" font-family="Arial" font-size="9" fill="#2d9653">+= montant</text>
+    <text x="168" y="94" text-anchor="middle" font-family="Arial" font-size="8" fill="#666">Disponible</text>
+
+    <!-- Arrow 2 -->
+    <line x1="218" y1="63" x2="238" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#aw)"/>
+    <text x="228" y="57" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">lock()</text>
+
+    <!-- Node 3: Locked balance -->
+    <rect x="240" y="28" width="100" height="70" rx="10" fill="#fff2cc" stroke="#d6b656" stroke-width="2"/>
+    <text x="290" y="52" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#7a5c00">locked</text>
+    <text x="290" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#7a5c00">_balance</text>
+    <text x="290" y="82" text-anchor="middle" font-family="Arial" font-size="9" fill="#d6a000">+ Engagé</text>
+    <text x="290" y="94" text-anchor="middle" font-family="Arial" font-size="8" fill="#666">Dans le plan</text>
+
+    <!-- Arrow 3 -->
+    <line x1="340" y1="63" x2="360" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#aw)"/>
+    <text x="350" y="54" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#1a6b3c">release()</text>
+    <text x="350" y="64" text-anchor="middle" font-family="Arial" font-size="7" fill="#666">fin du plan</text>
+
+    <!-- Node 4: Available again -->
+    <rect x="362" y="28" width="100" height="70" rx="10" fill="#d5e8d4" stroke="#1a6b3c" stroke-width="2"/>
+    <text x="412" y="52" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#1a6b3c">available</text>
+    <text x="412" y="65" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">_balance</text>
+    <text x="412" y="82" text-anchor="middle" font-family="Arial" font-size="9" fill="#2d9653">Débloqué ✓</text>
+    <text x="412" y="94" text-anchor="middle" font-family="Arial" font-size="8" fill="#666">Retirable</text>
+
+    <!-- Arrow 4 -->
+    <line x1="462" y1="63" x2="482" y2="63" stroke="#555" stroke-width="1.5" marker-end="url(#aw)"/>
+    <text x="472" y="57" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#1a6b3c">withdraw</text>
+
+    <!-- Node 5: Phone -->
+    <rect x="484" y="38" width="72" height="50" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="520" y="58" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#1a4f85">📱</text>
+    <text x="520" y="72" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a4f85">Téléphone</text>
+    <text x="520" y="83" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a4f85">Mobile</text>
+  </svg>
+
+  <div class="note">
+    <strong>Invariant de cohérence :</strong> La somme <code>available_balance + locked_balance</code>
+    représente la <em>valeur totale des actifs</em> de l'utilisateur dans le système. Cette somme
+    ne doit décroître que lors d'un retrait confirmé. Le service garantit cet invariant en utilisant
+    des transactions de base de données atomiques pour chaque opération.
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 7</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 8 — COTISATION SERVICE (1)
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.6 Module Cotisation Individuelle</h2>
+  <p>
+    Le module de cotisation individuelle est l'élément le plus complexe du système. Il gère le
+    cycle de vie complet d'un plan d'épargne personnel : création avec génération automatique
+    du calendrier, suivi des cotisations, gestion des retards, gel du plan, et déblocage des fonds
+    à l'échéance.
+  </p>
+
+  <h3 class="subsection">4.6.1 Règles Métier et Constantes</h3>
+  <p>
+    Les contraintes financières sont centralisées dans des constantes de classe pour garantir
+    leur cohérence et faciliter les modifications futures :
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>CotisationService — Constantes métier</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// app/Services/CotisationService.php</span>
+
+<span class="kw">class</span> <span class="cl">CotisationService</span>
+{
+    <span class="cm">/** Montants min/max acceptés par fréquence (en FCFA) */</span>
+    <span class="kw">const</span> <span class="vr">AMOUNT_RULES</span> = [
+        <span class="st">'daily'</span>   => [<span class="st">'min'</span> => <span class="nb">500</span>,    <span class="st">'max'</span> => <span class="nb">50_000</span>],
+        <span class="st">'weekly'</span>  => [<span class="st">'min'</span> => <span class="nb">5_000</span>,   <span class="st">'max'</span> => <span class="nb">500_000</span>],
+        <span class="st">'monthly'</span> => [<span class="st">'min'</span> => <span class="nb">10_000</span>,  <span class="st">'max'</span> => <span class="nb">1_000_000</span>],
+    ];
+
+    <span class="cm">/** Durée min/max d'un plan par fréquence */</span>
+    <span class="kw">const</span> <span class="vr">DURATION_RULES</span> = [
+        <span class="st">'daily'</span>   => [<span class="st">'min'</span> => <span class="nb">14</span>,  <span class="st">'max'</span> => <span class="nb">365</span>,  <span class="st">'unit'</span> => <span class="st">'days'</span>],
+        <span class="st">'weekly'</span>  => [<span class="st">'min'</span> => <span class="nb">4</span>,   <span class="st">'max'</span> => <span class="nb">52</span>,   <span class="st">'unit'</span> => <span class="st">'weeks'</span>],
+        <span class="st">'monthly'</span> => [<span class="st">'min'</span> => <span class="nb">3</span>,   <span class="st">'max'</span> => <span class="nb">24</span>,   <span class="st">'unit'</span> => <span class="st">'months'</span>],
+    ];
+
+    <span class="cm">/** Jours de tolérance avant gel (après cotisation manquée) */</span>
+    <span class="kw">const</span> <span class="vr">TOLERANCE_DAYS</span> = [
+        <span class="st">'daily'</span>   => <span class="nb">1</span>,   <span class="cm">// Gel après 1 jour de retard</span>
+        <span class="st">'weekly'</span>  => <span class="nb">3</span>,   <span class="cm">// Gel après 3 jours de retard</span>
+        <span class="st">'monthly'</span> => <span class="nb">7</span>,   <span class="cm">// Gel après 7 jours de retard</span>
+    ];
+}</pre>
+  </div>
+
+  <h3 class="subsection">4.6.2 Algorithme de Calcul du Calendrier — <code>calculateSchedule()</code></h3>
+  <p>
+    À la création d'un plan, la méthode <code>calculateSchedule()</code> — <em>calculer le
+    calendrier de cotisations</em> — génère l'ensemble des dates de versement pour toute la durée
+    du plan. Cet algorithme est l'un des plus critiques du projet car il doit être
+    <strong>identique</strong> côté backend (PHP/Laravel) et côté frontend (TypeScript) pour
+    que la prévisualisation affichée à l'utilisateur corresponde exactement à ce qui sera enregistré
+    en base de données. Une divergence entre les deux implémentations produirait des dates
+    différentes pour l'utilisateur et le serveur, rendant le calendrier inutilisable.
+  </p>
+  <p>
+    L'algorithme prend en compte trois paramètres avancés :
+  </p>
+  <ul>
+    <li><strong>weekendMode</strong> : <em>7j/7</em> (tous les jours), <em>lun-ven</em> (pas le weekend), <em>lun-sam</em> (pas le dimanche).</li>
+    <li><strong>dayOfWeek</strong> : Pour les plans hebdomadaires, le jour de la semaine préféré (Lundi = 1, ..., Dimanche = 7).</li>
+    <li><strong>dayOfMonth</strong> : Pour les plans mensuels, le jour du mois souhaité (avec gestion des mois courts).</li>
+  </ul>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 8</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 9 — COTISATION SERVICE (2) ALGO
+══════════════════════════════════ -->
+<div class="page">
+  <div class="code-block">
+    <div class="code-label"><span>CotisationService — calculateSchedule() (algorithme principal)</span><span class="lang">PHP</span></div>
+    <pre><span class="kw">public function</span> <span class="fn">calculateSchedule</span>(
+    <span class="cl">Carbon</span> <span class="vr">$startDate</span>,
+    <span class="cl">Carbon</span> <span class="vr">$endDate</span>,
+    <span class="op">string</span> <span class="vr">$frequency</span>,
+    <span class="op">string</span> <span class="vr">$weekendMode</span> = <span class="st">'7j7'</span>,
+    ?<span class="op">int</span>   <span class="vr">$dayOfWeek</span>   = <span class="kw">null</span>,
+    ?<span class="op">int</span>   <span class="vr">$dayOfMonth</span>  = <span class="kw">null</span>
+): <span class="op">array</span>
+{
+    <span class="vr">$dates</span>   = [];
+    <span class="vr">$current</span> = <span class="vr">$startDate</span>-><span class="fn">copy</span>()-><span class="fn">startOfDay</span>();
+    <span class="vr">$end</span>     = <span class="vr">$endDate</span>-><span class="fn">copy</span>()-><span class="fn">startOfDay</span>();
+
+    <span class="cm">// Plans hebdomadaires : avancer jusqu'au 1er jour choisi</span>
+    <span class="kw">if</span> (<span class="vr">$frequency</span> === <span class="st">'weekly'</span> && <span class="vr">$dayOfWeek</span> !== <span class="kw">null</span>) {
+        <span class="kw">while</span> (<span class="vr">$current</span>-><span class="fn">dayOfWeekIso</span> !== <span class="vr">$dayOfWeek</span> && <span class="vr">$current</span>-><span class="fn">lte</span>(<span class="vr">$end</span>)) {
+            <span class="vr">$current</span>-><span class="fn">addDay</span>();
+        }
+    }
+
+    <span class="cm">// Plans mensuels : ajuster au jour du mois voulu</span>
+    <span class="kw">if</span> (<span class="vr">$frequency</span> === <span class="st">'monthly'</span> && <span class="vr">$dayOfMonth</span> !== <span class="kw">null</span>) {
+        <span class="vr">$current</span> = <span class="vr">$this</span>-><span class="fn">adjustMonthlyDate</span>(<span class="vr">$current</span>, <span class="vr">$dayOfMonth</span>);
+        <span class="kw">if</span> (<span class="vr">$current</span>-><span class="fn">lt</span>(<span class="vr">$startDate</span>)) {
+            <span class="vr">$current</span>-><span class="fn">addMonthNoOverflow</span>(); <span class="cm">// Évite le débordement (ex: 31 fév.)</span>
+            <span class="vr">$current</span> = <span class="vr">$this</span>-><span class="fn">adjustMonthlyDate</span>(<span class="vr">$current</span>, <span class="vr">$dayOfMonth</span>);
+        }
+    }
+
+    <span class="cm">// Boucle principale de génération des dates</span>
+    <span class="kw">while</span> (<span class="vr">$current</span>-><span class="fn">lte</span>(<span class="vr">$end</span>)) {
+        <span class="vr">$shouldInclude</span> = <span class="kw">true</span>;
+        <span class="vr">$isWeekend</span> = <span class="fn">in_array</span>(<span class="vr">$current</span>->dayOfWeek, [<span class="nb">0</span>, <span class="nb">6</span>]); <span class="cm">// 0=dim, 6=sam</span>
+
+        <span class="cm">// Filtrage weekend (applicable uniquement en fréquence daily)</span>
+        <span class="kw">if</span> (<span class="vr">$frequency</span> === <span class="st">'daily'</span>) {
+            <span class="kw">match</span> (<span class="vr">$weekendMode</span>) {
+                <span class="st">'lun_ven'</span> => <span class="vr">$shouldInclude</span> = !<span class="vr">$isWeekend</span>,
+                <span class="st">'lun_sam'</span> => <span class="vr">$shouldInclude</span> = (<span class="vr">$current</span>->dayOfWeek !== <span class="nb">0</span>),
+                <span class="kw">default</span>   => <span class="kw">null</span>, <span class="cm">// 7j7 : inclure tous les jours</span>
+            };
+        }
+
+        <span class="kw">if</span> (<span class="vr">$shouldInclude</span>) {
+            <span class="vr">$dates</span>[] = [<span class="st">'date'</span> => <span class="vr">$current</span>-><span class="fn">format</span>(<span class="st">'Y-m-d'</span>), <span class="st">'is_weekend'</span> => <span class="vr">$isWeekend</span>];
+        }
+
+        <span class="cm">// Avance à la prochaine occurrence</span>
+        <span class="kw">match</span> (<span class="vr">$frequency</span>) {
+            <span class="st">'daily'</span>   => <span class="vr">$current</span>-><span class="fn">addDay</span>(),
+            <span class="st">'weekly'</span>  => <span class="vr">$current</span>-><span class="fn">addWeek</span>(),
+            <span class="st">'monthly'</span> => (<span class="kw">function</span>() <span class="kw">use</span> (&<span class="vr">$current</span>, <span class="vr">$dayOfMonth</span>) {
+                <span class="vr">$current</span>-><span class="fn">addMonthNoOverflow</span>();
+                <span class="kw">if</span> (<span class="vr">$dayOfMonth</span>) {
+                    <span class="vr">$current</span> = <span class="vr">$this</span>-><span class="fn">adjustMonthlyDate</span>(<span class="vr">$current</span>, <span class="vr">$dayOfMonth</span>);
+                }
+            })(),
+        };
+    }
+
+    <span class="kw">return</span> <span class="vr">$dates</span>;
+}</pre>
+  </div>
+
+  <div class="note">
+    <strong>Gestion des mois courts :</strong> La méthode <code>addMonthNoOverflow()</code> de Carbon
+    est utilisée à la place de <code>addMonth()</code> pour éviter le débordement de date.
+    Par exemple, si un plan mensuel est fixé au 31 du mois, Carbon passera au 28 ou 29 février
+    (selon l'année) plutôt que de sauter au 2 ou 3 mars.
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 9</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 10 — STATE MACHINE & FREEZE
+══════════════════════════════════ -->
+<div class="page">
+  <h3 class="subsection">4.6.3 Machine d'États du Plan d'Épargne</h3>
+  <p>
+    Le statut d'un plan d'épargne suit une <strong>machine d'états finis</strong> strictement
+    définie. Toute transition invalide est rejetée par le service, garantissant la cohérence
+    des données en toutes circonstances.
+  </p>
+
+  <svg viewBox="0 0 560 340" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="sm" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#555"/></marker>
+      <marker id="smg" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a6b3c"/></marker>
+      <marker id="smo" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#d6a000"/></marker>
+    </defs>
+
+    <!-- Start bullet -->
+    <circle cx="280" cy="18" r="8" fill="#1a6b3c"/>
+    <text x="296" y="22" font-family="Arial" font-size="9" fill="#555">Création du plan</text>
+    <line x1="280" y1="26" x2="280" y2="46" stroke="#555" stroke-width="1.5" marker-end="url(#sm)"/>
+
+    <!-- PENDING state -->
+    <rect x="220" y="48" width="120" height="40" rx="20" fill="#fff2cc" stroke="#d6b656" stroke-width="2"/>
+    <text x="280" y="64" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#7a5c00">PENDING</text>
+    <text x="280" y="80" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#7a5c00">En attente 1ère cotisation</text>
+
+    <!-- PENDING → ACTIVE -->
+    <line x1="280" y1="88" x2="280" y2="114" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#smg)"/>
+    <rect x="192" y="91" width="176" height="18" rx="9" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="280" y="103" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">1ère cotisation reçue ✓</text>
+
+    <!-- ACTIVE state -->
+    <rect x="208" y="116" width="144" height="44" rx="22" fill="#d5e8d4" stroke="#1a6b3c" stroke-width="2.5"/>
+    <text x="280" y="134" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="12" fill="#1a6b3c">ACTIVE</text>
+    <text x="280" y="152" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">Cotisations en cours</text>
+
+    <!-- ACTIVE → FROZEN (right) -->
+    <path d="M 352 138 Q 410 138 410 180 Q 410 210 370 215" fill="none" stroke="#d6a000" stroke-width="1.5" marker-end="url(#smo)"/>
+    <rect x="358" y="152" width="140" height="28" rx="5" fill="#fff9c4" stroke="#d6b656" stroke-width="1"/>
+    <text x="428" y="163" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#7a5c00">Cotisation manquée</text>
+    <text x="428" y="175" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#7a5c00">+ tolérance dépassée</text>
+
+    <!-- FROZEN state -->
+    <rect x="218" y="216" width="140" height="40" rx="20" fill="#f8cecc" stroke="#b85450" stroke-width="2"/>
+    <text x="288" y="232" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#b85450">FROZEN</text>
+    <text x="288" y="248" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#b85450">Plan gelé</text>
+
+    <!-- FROZEN → ACTIVE (back arrow, left side) -->
+    <path d="M 218 235 Q 170 235 170 138 Q 170 130 208 132" fill="none" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#smg)"/>
+    <rect x="90" y="175" width="120" height="28" rx="5" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="150" y="186" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">User "reprendre"</text>
+    <text x="150" y="198" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">paye les arriérés</text>
+
+    <!-- FROZEN → CANCELLED -->
+    <line x1="288" y1="256" x2="288" y2="282" stroke="#b85450" stroke-width="1.5" marker-end="url(#sm)"/>
+    <text x="304" y="273" font-family="Arial" font-size="8.5" fill="#b85450">User "abandonner"</text>
+
+    <!-- CANCELLED state -->
+    <rect x="212" y="284" width="152" height="40" rx="20" fill="#e0e0e0" stroke="#888" stroke-width="1.5"/>
+    <text x="288" y="300" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#555">CANCELLED</text>
+    <text x="288" y="317" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#666">Fonds libérés après pénalité</text>
+
+    <!-- ACTIVE → COMPLETED -->
+    <line x1="208" y1="138" x2="120" y2="138" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#smg)"/>
+    <text x="160" y="133" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">Objectif atteint</text>
+
+    <!-- COMPLETED state -->
+    <rect x="10" y="116" width="110" height="44" rx="22" fill="#d5e8d4" stroke="#1a6b3c" stroke-width="2.5"/>
+    <text x="65" y="134" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#1a6b3c">COMPLETED</text>
+    <text x="65" y="152" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">Fonds débloqués ✓</text>
+  </svg>
+
+  <h3 class="subsection">4.6.4 Gel Automatique par le Planificateur — <code>checkAndFreezeOverduePlans()</code></h3>
+  <p>
+    La détection des cotisations manquées est effectuée par la méthode
+    <code>checkAndFreezeOverduePlans()</code> — <em>vérifier et geler les plans en retard</em> —
+    déclenchée automatiquement par le planificateur Laravel (<em>scheduler</em>, gestionnaire de
+    tâches programmées). Lorsqu'un plan passe à l'état <code>frozen</code> (<em>gelé</em>),
+    l'utilisateur reçoit une notification lui proposant deux options gérées par
+    <code>respondToFreeze()</code> — <em>répondre au gel du plan</em> : reprendre le plan en payant
+    les arriérés, ou l'abandonner avec application d'une pénalité financière (voir section 4.13).
+    Cette approche est plus robuste qu'un déclencheur en temps réel car elle résiste aux
+    interruptions de service.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>CotisationService — checkAndFreezeOverduePlans()</span><span class="lang">PHP</span></div>
+    <pre><span class="kw">public function</span> <span class="fn">checkAndFreezeOverduePlans</span>(): <span class="op">int</span>
+{
+    <span class="vr">$frozenCount</span> = <span class="nb">0</span>;
+    <span class="vr">$activePlans</span> = <span class="cl">Plan</span>::<span class="fn">individual</span>()-><span class="fn">where</span>(<span class="st">'status'</span>, <span class="st">'active'</span>)-><span class="fn">get</span>();
+
+    <span class="kw">foreach</span> (<span class="vr">$activePlans</span> <span class="kw">as</span> <span class="vr">$plan</span>) {
+        <span class="vr">$tolerance</span> = <span class="kw">self</span>::<span class="vr">TOLERANCE_DAYS</span>[<span class="vr">$plan</span>->frequency];
+
+        <span class="cm">// Cherche la cotisation la plus ancienne dépassant la tolérance</span>
+        <span class="vr">$overdue</span> = <span class="cl">ContributionSchedule</span>::<span class="fn">where</span>(<span class="st">'plan_id'</span>, <span class="vr">$plan</span>->id)
+            -><span class="fn">where</span>(<span class="st">'is_completed'</span>, <span class="kw">false</span>)
+            -><span class="fn">where</span>(<span class="st">'is_excluded'</span>,  <span class="kw">false</span>)
+            -><span class="fn">where</span>(<span class="st">'expected_date'</span>, <span class="st">'<'</span>, <span class="fn">now</span>()-><span class="fn">subDays</span>(<span class="vr">$tolerance</span>))
+            -><span class="fn">first</span>();
+
+        <span class="kw">if</span> (!<span class="vr">$overdue</span>) <span class="kw">continue</span>; <span class="cm">// Plan à jour, on passe</span>
+
+        <span class="cm">// Compte toutes les cotisations manquées</span>
+        <span class="vr">$missedCount</span> = <span class="cl">ContributionSchedule</span>::<span class="fn">where</span>(<span class="st">'plan_id'</span>, <span class="vr">$plan</span>->id)
+            -><span class="fn">where</span>(<span class="st">'is_completed'</span>, <span class="kw">false</span>)
+            -><span class="fn">where</span>(<span class="st">'expected_date'</span>, <span class="st">'<'</span>, <span class="fn">now</span>())
+            -><span class="fn">count</span>();
+
+        <span class="cl">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () <span class="kw">use</span> (<span class="vr">$plan</span>, <span class="vr">$missedCount</span>) {
+            <span class="vr">$plan</span>-><span class="fn">update</span>([
+                <span class="st">'status'</span>    => <span class="st">'frozen'</span>,
+                <span class="st">'frozen_at'</span> => <span class="fn">now</span>(),
+                <span class="st">'missed_contributions_count'</span> => <span class="vr">$missedCount</span>,
+            ]);
+            <span class="cm">// Notifie l'utilisateur avec les options d'action</span>
+            <span class="cl">Notification</span>::<span class="fn">create</span>([
+                <span class="st">'user_id'</span> => <span class="vr">$plan</span>->user_id,
+                <span class="st">'type'</span>    => <span class="st">'warning'</span>,
+                <span class="st">'title'</span>   => <span class="st">'Plan gelé — action requise'</span>,
+                <span class="st">'data'</span>    => [
+                    <span class="st">'action_required'</span> => <span class="st">'freeze_response'</span>,
+                    <span class="st">'missed_count'</span>    => <span class="vr">$missedCount</span>,
+                    <span class="st">'plan_id'</span>         => <span class="vr">$plan</span>->id,
+                ],
+            ]);
+        });
+        <span class="vr">$frozenCount</span>++;
+    }
+    <span class="kw">return</span> <span class="vr">$frozenCount</span>;
+}</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 10</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 11 — TONTINE MODULE
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.7 Module Tontine de Groupe</h2>
+  <p>
+    La <strong>tontine</strong> est un mécanisme d'épargne rotatif très répandu en Afrique de
+    l'Ouest. Un groupe de membres verse périodiquement une somme identique, et à chaque tour,
+    l'intégralité de la cagnotte est remise à l'un des membres selon un ordre prédéfini. Chaque
+    membre reçoit la cagnotte une fois avant que le cycle recommence.
+  </p>
+  <p>
+    Zandapay numérise ce processus en automatisant les transferts, en gérant les défauts de
+    paiement via un système de caution, et en garantissant la transparence de l'ordre de rotation.
+  </p>
+
+  <h3 class="subsection">4.7.1 Cycle de Vie d'une Tontine</h3>
+
+  <svg viewBox="0 0 560 250" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="tp" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a6b3c"/></marker>
+    </defs>
+
+    <!-- Phase boxes row 1 -->
+    <!-- Phase 1 -->
+    <rect x="4" y="8" width="162" height="110" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>
+    <rect x="4" y="8" width="162" height="28" rx="10" fill="#6c8ebf"/>
+    <rect x="4" y="26" width="162" height="10" fill="#6c8ebf"/>
+    <text x="85" y="27" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="white">① SETUP</text>
+    <text x="14" y="52" font-family="Arial" font-size="9" fill="#1a4f85">• Créateur crée la tontine</text>
+    <text x="14" y="68" font-family="Arial" font-size="9" fill="#1a4f85">• Invite des membres par</text>
+    <text x="22" y="81" font-family="Arial" font-size="9" fill="#1a4f85">numéro de téléphone</text>
+    <text x="14" y="97" font-family="Arial" font-size="9" fill="#1a4f85">• Membres rejoignent via</text>
+    <text x="22" y="110" font-family="Arial" font-size="9" fill="#1a4f85">token · paient la caution</text>
+
+    <!-- Arrow 1→2 -->
+    <line x1="166" y1="63" x2="182" y2="63" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#tp)"/>
+
+    <!-- Phase 2 -->
+    <rect x="184" y="8" width="162" height="110" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+    <rect x="184" y="8" width="162" height="28" rx="10" fill="#82b366"/>
+    <rect x="184" y="26" width="162" height="10" fill="#82b366"/>
+    <text x="265" y="27" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="white">② CONFIGURATION</text>
+    <text x="194" y="52" font-family="Arial" font-size="9" fill="#1a6b3c">• Créateur définit l'ordre</text>
+    <text x="202" y="65" font-family="Arial" font-size="9" fill="#1a6b3c">de rotation des membres</text>
+    <text x="194" y="81" font-family="Arial" font-size="9" fill="#1a6b3c">• Verrouille l'ordre</text>
+    <text x="202" y="94" font-family="Arial" font-size="9" fill="#1a6b3c">(rotation_order_locked=true)</text>
+
+    <!-- Arrow 2→3 -->
+    <line x1="346" y1="63" x2="362" y2="63" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#tp)"/>
+
+    <!-- Phase 3 -->
+    <rect x="364" y="8" width="192" height="110" rx="10" fill="#ffe6cc" stroke="#d6b656" stroke-width="2"/>
+    <rect x="364" y="8" width="192" height="28" rx="10" fill="#d6b656"/>
+    <rect x="364" y="26" width="192" height="10" fill="#d6b656"/>
+    <text x="460" y="27" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="white">③ DÉMARRAGE</text>
+    <text x="374" y="52" font-family="Arial" font-size="9" fill="#7a4f00">• startTontine() appelée</text>
+    <text x="374" y="68" font-family="Arial" font-size="9" fill="#7a4f00">• TontineTurns créés</text>
+    <text x="374" y="84" font-family="Arial" font-size="9" fill="#7a4f00">• 1er tour → 'collecting'</text>
+    <text x="374" y="100" font-family="Arial" font-size="9" fill="#7a4f00">• Locks déclenchés sur</text>
+    <text x="382" y="113" font-family="Arial" font-size="9" fill="#7a4f00">les wallets contributeurs</text>
+
+    <!-- Curved arrow 3→4 (row 2) -->
+    <path d="M 460 118 Q 460 145 380 145 Q 260 145 180 145 Q 100 145 100 145" fill="none" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#tp)"/>
+
+    <!-- Phase 4 row 2 -->
+    <rect x="4" y="148" width="238" height="96" rx="10" fill="#f8cecc" stroke="#b85450" stroke-width="2"/>
+    <rect x="4" y="148" width="238" height="28" rx="10" fill="#b85450"/>
+    <rect x="4" y="166" width="238" height="10" fill="#b85450"/>
+    <text x="123" y="167" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="white">④ COLLECTION PAR TOUR</text>
+    <text x="14" y="192" font-family="Arial" font-size="9" fill="#b85450">• Membres cotisent → lock depuis wallet</text>
+    <text x="14" y="207" font-family="Arial" font-size="9" fill="#666">  ✓ Solde ok → lock immédiat</text>
+    <text x="14" y="221" font-family="Arial" font-size="9" fill="#666">  ⏳ Solde insuffisant → grâce 24h</text>
+    <text x="14" y="236" font-family="Arial" font-size="9" fill="#b85450">  ⚠ Défaut → caution utilisée</text>
+
+    <!-- Arrow 4→5 -->
+    <line x1="242" y1="196" x2="258" y2="196" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#tp)"/>
+
+    <!-- Phase 5 row 2 -->
+    <rect x="260" y="148" width="296" height="96" rx="10" fill="#d5e8d4" stroke="#1a6b3c" stroke-width="2"/>
+    <rect x="260" y="148" width="296" height="28" rx="10" fill="#1a6b3c"/>
+    <rect x="260" y="166" width="296" height="10" fill="#1a6b3c"/>
+    <text x="408" y="167" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="white">⑤ DISTRIBUTION &amp; FIN</text>
+    <text x="270" y="192" font-family="Arial" font-size="9" fill="#1a6b3c">• Tous les membres cotisés → Payout</text>
+    <text x="270" y="207" font-family="Arial" font-size="9" fill="#1a6b3c">  au bénéficiaire du tour courant</text>
+    <text x="270" y="222" font-family="Arial" font-size="9" fill="#1a6b3c">• Tour suivant démarre automatiquement</text>
+    <text x="270" y="237" font-family="Arial" font-size="9" fill="#1a6b3c">• Dernier tour → Tontine COMPLETED ✓</text>
+  </svg>
+
+  <h3 class="subsection">4.7.2 Démarrage de la Tontine — startTontine()</h3>
+  <p>
+    La méthode <code>startTontine()</code> — <em>démarrer la tontine</em> — est le point d'entrée
+    qui transforme une tontine configurée en tontine active. Elle exploite trois champs clés du
+    modèle : <code>rotation_order_draft</code> (<em>ordre de rotation en brouillon</em>, un tableau
+    JSON définissant qui reçoit la cagnotte à quel tour), <code>number_of_hands</code> (<em>nombre
+    de parts</em>, un membre pouvant cotiser pour plusieurs "mains" et ainsi percevoir un multiple de
+    la cagnotte lors de son tour), et enfin <code>initiateContributionLocks()</code> (<em>déclencher
+    les verrous de contribution</em>), qui bloque la quote-part de chaque membre dans son portefeuille
+    dès le début du tour courant pour garantir que les fonds sont disponibles avant la distribution.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>TontineService — startTontine()</span><span class="lang">PHP</span></div>
+    <pre><span class="kw">public function</span> <span class="fn">startTontine</span>(<span class="cl">Plan</span> <span class="vr">$plan</span>): <span class="op">bool</span>
+{
+    <span class="kw">return</span> <span class="cl">DB</span>::<span class="fn">transaction</span>(<span class="kw">function</span> () <span class="kw">use</span> (<span class="vr">$plan</span>) {
+
+        <span class="vr">$activeMembers</span> = <span class="vr">$plan</span>-><span class="fn">members</span>()-><span class="fn">where</span>(<span class="st">'status'</span>, <span class="st">'active'</span>)-><span class="fn">get</span>();
+        <span class="vr">$order</span>         = <span class="vr">$plan</span>->rotation_order_draft; <span class="cm">// Ordre de rotation en brouillon (JSON)</span>
+        <span class="vr">$totalHands</span>    = <span class="vr">$activeMembers</span>-><span class="fn">sum</span>(<span class="st">'number_of_hands'</span>); <span class="cm">// Total des parts de tous les membres</span>
+
+        <span class="cm">// Création d'un tour pour chaque position dans l'ordre de rotation</span>
+        <span class="kw">foreach</span> (<span class="vr">$order</span> <span class="kw">as</span> <span class="vr">$index</span> => <span class="vr">$pos</span>) {
+            <span class="vr">$receiverHands</span> = <span class="vr">$activeMembers</span>
+                -><span class="fn">firstWhere</span>(<span class="st">'user_id'</span>, <span class="vr">$pos</span>[<span class="st">'user_id'</span>])->number_of_hands ?? <span class="nb">1</span>;
+
+            <span class="cm">// Le bénéficiaire ne cotise pas à son propre tour</span>
+            <span class="cm">// Pot = (totalHands - receiverHands) × contribution_amount</span>
+            <span class="vr">$potAmount</span> = <span class="vr">$plan</span>->contribution_amount * (<span class="vr">$totalHands</span> - <span class="vr">$receiverHands</span>);
+
+            <span class="cl">TontineTurn</span>::<span class="fn">create</span>([
+                <span class="st">'plan_id'</span>         => <span class="vr">$plan</span>->id,
+                <span class="st">'turn_number'</span>     => <span class="vr">$index</span> + <span class="nb">1</span>,
+                <span class="st">'receiver_id'</span>     => <span class="vr">$pos</span>[<span class="st">'user_id'</span>],
+                <span class="st">'expected_amount'</span> => <span class="vr">$potAmount</span>,
+                <span class="st">'status'</span>          => <span class="vr">$index</span> === <span class="nb">0</span> ? <span class="st">'collecting'</span> : <span class="st">'pending'</span>,
+            ]);
+        }
+
+        <span class="vr">$plan</span>-><span class="fn">update</span>([<span class="st">'status'</span> => <span class="st">'active'</span>]);
+
+        <span class="cm">// Lance les locks pour le 1er tour immédiatement</span>
+        <span class="vr">$firstTurn</span> = <span class="cl">TontineTurn</span>::<span class="fn">where</span>(<span class="st">'plan_id'</span>, <span class="vr">$plan</span>->id)
+            -><span class="fn">where</span>(<span class="st">'turn_number'</span>, <span class="nb">1</span>)-><span class="fn">first</span>();
+
+        <span class="kw">if</span> (<span class="vr">$firstTurn</span>) {
+            <span class="vr">$this</span>-><span class="fn">initiateContributionLocks</span>(<span class="vr">$plan</span>, <span class="vr">$firstTurn</span>);
+        }
+
+        <span class="kw">return</span> <span class="kw">true</span>;
+    });
+}</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 11</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 12 — FEDAPAY INTEGRATION
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.8 Intégration FedaPay — Paiement Mobile Money</h2>
+  <p>
+    FedaPay est la passerelle de paiement intégrée à Zandapay. Elle permet aux utilisateurs
+    d'effectuer des dépôts et des retraits via leur téléphone mobile (MTN Mobile Money, Moov Money,
+    Celtiis Cash). L'intégration repose sur deux mécanismes : l'<strong>initiation de transaction</strong>
+    (côté serveur → SDK PHP) et le <strong>webhook</strong> (FedaPay → serveur, confirmation asynchrone).
+  </p>
+
+  <h3 class="subsection">4.8.1 Flux de Dépôt</h3>
+
+  <svg viewBox="0 0 580 420" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="fp" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a4f85"/></marker>
+      <marker id="fr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a6b3c"/></marker>
+      <marker id="fw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#d6a000"/></marker>
+    </defs>
+
+    <!-- ── ACTOR HEADERS ── -->
+    <!-- Utilisateur -->
+    <rect x="4" y="6" width="104" height="52" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>
+    <text x="56" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#1a4f85">👤</text>
+    <text x="56" y="43" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#1a4f85">Utilisateur</text>
+    <!-- Frontend React -->
+    <rect x="142" y="6" width="120" height="52" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="2"/>
+    <text x="202" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#5a3a7c">💻</text>
+    <text x="202" y="43" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#5a3a7c">Frontend React</text>
+    <!-- API Laravel -->
+    <rect x="300" y="6" width="120" height="52" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+    <text x="360" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#1a6b3c">⚙️</text>
+    <text x="360" y="43" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#1a6b3c">API Laravel</text>
+    <!-- FedaPay -->
+    <rect x="458" y="6" width="118" height="52" rx="10" fill="#ffe6cc" stroke="#d6b656" stroke-width="2"/>
+    <text x="517" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="11" fill="#7a4f00">💳</text>
+    <text x="517" y="43" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#7a4f00">FedaPay</text>
+
+    <!-- ── LIFELINES ── -->
+    <line x1="56"  y1="58" x2="56"  y2="412" stroke="#6c8ebf" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+    <line x1="202" y1="58" x2="202" y2="412" stroke="#9673a6" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+    <line x1="360" y1="58" x2="360" y2="412" stroke="#82b366" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+    <line x1="517" y1="58" x2="517" y2="412" stroke="#d6b656" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+
+    <!-- ── STEP 1: User → Frontend ── -->
+    <circle cx="22" cy="84" r="9" fill="#1a6b3c"/><text x="22" y="88" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">1</text>
+    <line x1="56" y1="84" x2="194" y2="84" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#fp)"/>
+    <text x="124" y="78" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">Saisit le montant à déposer</text>
+
+    <!-- ── STEP 2: Frontend → API ── -->
+    <circle cx="22" cy="114" r="9" fill="#1a6b3c"/><text x="22" y="118" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">2</text>
+    <line x1="202" y1="114" x2="352" y2="114" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#fp)"/>
+    <text x="276" y="108" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">POST /api/transactions/deposit  {amount}</text>
+
+    <!-- API action box -->
+    <rect x="326" y="122" width="164" height="20" rx="4" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="408" y="135" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">INSERT transaction (status=pending)</text>
+
+    <!-- ── STEP 3: API → FedaPay ── -->
+    <circle cx="22" cy="158" r="9" fill="#1a6b3c"/><text x="22" y="162" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">3</text>
+    <line x1="360" y1="158" x2="509" y2="158" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#fp)"/>
+    <text x="434" y="152" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a4f85">SDK: create FedaTransaction({amount, customer})</text>
+
+    <!-- ── STEP 4: FedaPay → API ── -->
+    <circle cx="22" cy="184" r="9" fill="#1a6b3c"/><text x="22" y="188" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">4</text>
+    <line x1="513" y1="184" x2="368" y2="184" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#fr)"/>
+    <text x="434" y="178" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">{feda_id, payment_token_url}</text>
+
+    <!-- ── STEP 5: API → Frontend ── -->
+    <circle cx="22" cy="210" r="9" fill="#1a6b3c"/><text x="22" y="214" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">5</text>
+    <line x1="356" y1="210" x2="210" y2="210" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#fr)"/>
+    <text x="276" y="204" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">{payment_url: "https://fedapay.com/..."}</text>
+
+    <!-- ── STEP 6: Frontend → User (redirect) ── -->
+    <circle cx="22" cy="236" r="9" fill="#1a6b3c"/><text x="22" y="240" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">6</text>
+    <line x1="198" y1="236" x2="64" y2="236" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#fr)"/>
+    <text x="130" y="230" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">Redirige vers FedaPay (Mobile Money)</text>
+
+    <!-- ── SEPARATOR: gap "hors du système" ── -->
+    <rect x="4" y="248" width="572" height="22" rx="6" fill="#fff9c4" stroke="#d6b656" stroke-width="1"/>
+    <text x="290" y="263" text-anchor="middle" font-family="Arial" font-size="9" fill="#7a5c00" font-style="italic">⏳  L'utilisateur effectue le paiement sur le terminal Mobile Money MTN / Moov / Celtiis</text>
+
+    <!-- ── STEP 7: User → FedaPay ── -->
+    <circle cx="22" cy="290" r="9" fill="#d6a000"/><text x="22" y="294" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">7</text>
+    <line x1="56" y1="290" x2="509" y2="290" stroke="#d6a000" stroke-width="1.5" marker-end="url(#fw)"/>
+    <text x="284" y="284" text-anchor="middle" font-family="Arial" font-size="9" fill="#d6a000">Confirme le paiement (code PIN Mobile Money)</text>
+
+    <!-- ── STEP 8: FedaPay → API (webhook) ── -->
+    <circle cx="22" cy="320" r="9" fill="#d6a000"/><text x="22" y="324" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">8</text>
+    <line x1="513" y1="320" x2="368" y2="320" stroke="#d6a000" stroke-width="1.5" marker-end="url(#fw)"/>
+    <text x="434" y="314" text-anchor="middle" font-family="Arial" font-size="9" fill="#d6a000">Webhook POST {event: "transaction.approved"}</text>
+
+    <!-- API action box -->
+    <rect x="326" y="328" width="164" height="30" rx="4" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="408" y="341" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">Vérifie HMAC · credit() wallet</text>
+    <text x="408" y="353" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">UPDATE transaction status=completed</text>
+
+    <!-- ── STEP 9: API → Frontend (notification) ── -->
+    <circle cx="22" cy="376" r="9" fill="#1a6b3c"/><text x="22" y="380" text-anchor="middle" font-family="Arial" font-size="9" fill="white" font-weight="bold">9</text>
+    <line x1="356" y1="376" x2="210" y2="376" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#fr)"/>
+    <text x="276" y="370" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">Notification "Dépôt confirmé +{amount} FCFA"</text>
+
+    <!-- ── STEP 10: Frontend → User ── -->
+    <line x1="198" y1="400" x2="64" y2="400" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#fr)"/>
+    <text x="130" y="394" text-anchor="middle" font-family="Arial" font-size="9" fill="#1a6b3c">Affiche confirmation ✓ solde mis à jour</text>
+  </svg>
+
+  <h3 class="subsection">4.8.2 Vérification du Webhook par Signature HMAC</h3>
+  <p>
+    Un <strong>webhook</strong> est une notification automatique envoyée par FedaPay vers Zandapay
+    dès qu'un paiement est finalisé côté Mobile Money — l'équivalent d'un « rappel automatique »
+    de serveur à serveur. La méthode <code>handleWebhook()</code> — <em>traiter le webhook entrant</em>
+    — est le point d'entrée unique de ces notifications. Selon l'événement reçu, elle délègue à
+    <code>handleApproved()</code> (<em>traiter un paiement approuvé</em>) pour créditer le
+    portefeuille, ou à <code>handleFailed()</code> (<em>traiter un paiement échoué</em>) pour
+    marquer la transaction en erreur.
+  </p>
+  <p>
+    La sécurisation est critique : sans vérification, n'importe qui pourrait envoyer une fausse
+    confirmation de paiement et créditer frauduleusement son compte. FedaPay signe chaque requête
+    avec un <strong>HMAC-SHA256</strong> (algorithme de hachage avec clé — <em>Hash-based Message
+    Authentication Code</em>) calculé à partir d'une clé secrète partagée.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>TransactionController — handleWebhook() avec vérification HMAC</span><span class="lang">PHP</span></div>
+    <pre><span class="kw">public function</span> <span class="fn">handleWebhook</span>(<span class="cl">Request</span> <span class="vr">$request</span>): <span class="cl">JsonResponse</span>
+{
+    <span class="vr">$signature</span> = <span class="vr">$request</span>-><span class="fn">header</span>(<span class="st">'X-FedaPay-Signature'</span>);
+    <span class="vr">$payload</span>   = <span class="vr">$request</span>-><span class="fn">getContent</span>(); <span class="cm">// Corps brut (avant parsing JSON)</span>
+
+    <span class="cm">// Rejet immédiat si signature invalide</span>
+    <span class="kw">if</span> (!<span class="vr">$this</span>-><span class="fn">verifyFedaPaySignature</span>(<span class="vr">$signature</span>, <span class="vr">$payload</span>)) {
+        <span class="cl">Log</span>::<span class="fn">warning</span>(<span class="st">'Webhook FedaPay : signature invalide'</span>, [
+            <span class="st">'ip'</span> => <span class="vr">$request</span>-><span class="fn">ip</span>()
+        ]);
+        <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'error'</span> => <span class="st">'Unauthorized'</span>], <span class="nb">403</span>);
+    }
+
+    <span class="vr">$event</span> = <span class="vr">$request</span>-><span class="fn">input</span>(<span class="st">'event'</span>, <span class="st">''</span>);
+
+    <span class="kw">return match</span> (<span class="vr">$event</span>) {
+        <span class="st">'transaction.approved'</span>  => <span class="vr">$this</span>-><span class="fn">handleApproved</span>(<span class="vr">$request</span>-><span class="fn">all</span>()),
+        <span class="st">'transaction.declined'</span>,
+        <span class="st">'transaction.canceled'</span>  => <span class="vr">$this</span>-><span class="fn">handleFailed</span>(<span class="vr">$request</span>-><span class="fn">all</span>()),
+        <span class="kw">default</span>                  => <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'status'</span> => <span class="st">'ignored'</span>]),
+    };
+}
+
+<span class="kw">private function</span> <span class="fn">verifyFedaPaySignature</span>(?<span class="op">string</span> <span class="vr">$sig</span>, <span class="op">string</span> <span class="vr">$payload</span>): <span class="op">bool</span>
+{
+    <span class="vr">$secret</span> = <span class="fn">config</span>(<span class="st">'services.fedapay.webhook_secret'</span>);
+    <span class="kw">if</span> (<span class="fn">empty</span>(<span class="vr">$secret</span>) || <span class="fn">empty</span>(<span class="vr">$sig</span>)) <span class="kw">return false</span>;
+
+    <span class="cm">// hash_equals() évite les timing attacks (comparaison en temps constant)</span>
+    <span class="kw">return</span> <span class="fn">hash_equals</span>(
+        <span class="fn">hash_hmac</span>(<span class="st">'sha256'</span>, <span class="vr">$payload</span>, <span class="vr">$secret</span>),
+        <span class="vr">$sig</span>
+    );
+}</pre>
+  </div>
+
+  <h3 class="subsection">4.8.3 Idempotence — Prévention des Doubles Traitements</h3>
+  <p>
+    Un webhook peut être envoyé plusieurs fois par FedaPay en cas de timeout réseau. Sans
+    protection, une même transaction pourrait créditer le compte deux fois. L'idempotence
+    est garantie par une vérification préalable :
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>Vérification d'idempotence dans handleApproved()</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// Avant tout traitement : vérifier si déjà traitée</span>
+<span class="vr">$alreadyDone</span> = <span class="cl">Transaction</span>::<span class="fn">where</span>(<span class="st">'feda_reference'</span>, <span class="vr">$fedaId</span>)
+    -><span class="fn">where</span>(<span class="st">'status'</span>, <span class="st">'completed'</span>)
+    -><span class="fn">exists</span>();
+
+<span class="kw">if</span> (<span class="vr">$alreadyDone</span>) {
+    <span class="cl">Log</span>::<span class="fn">info</span>(<span class="st">'Webhook idempotent ignoré'</span>, [<span class="st">'feda_id'</span> => <span class="vr">$fedaId</span>]);
+    <span class="kw">return</span> <span class="fn">response</span>()-><span class="fn">json</span>([<span class="st">'status'</span> => <span class="st">'already_processed'</span>]);
+}</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 12</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 13 — FRONTEND REACT
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.9 Architecture Frontend React / TypeScript</h2>
+  <p>
+    Le frontend de Zandapay est une <strong>Single Page Application (SPA)</strong> développée
+    avec React 18 et TypeScript. L'architecture suit le pattern <em>Feature-Based</em> : le code
+    est organisé par domaine fonctionnel (authentification, plans, wallet) plutôt que par type
+    de fichier, ce qui améliore la lisibilité et la maintenabilité.
+  </p>
+
+  <h3 class="subsection">4.9.1 Gestion d'État avec Zustand</h3>
+  <p>
+    Zustand a été choisi comme bibliothèque de gestion d'état globale pour sa <strong>légèreté</strong>
+    (2 kB), son API minimaliste sans boilerplate, et sa compatibilité native avec TypeScript.
+    Chaque domaine possède son propre store : <code>usePlansStore</code>, <code>useWalletStore</code>,
+    <code>useUserStore</code>, <code>useNotifications</code>.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>hooks/usePlansStore.ts — Store Zustand des plans</span><span class="lang">TypeScript</span></div>
+    <pre><span class="cm">// src/hooks/usePlansStore.ts</span>
+<span class="kw">import</span> { <span class="fn">create</span> } <span class="kw">from</span> <span class="st">'zustand'</span>;
+<span class="kw">import</span> { <span class="fn">api</span> } <span class="kw">from</span> <span class="st">'../lib/api'</span>;
+<span class="kw">import</span> { <span class="fn">toast</span> } <span class="kw">from</span> <span class="st">'sonner'</span>;
+
+<span class="kw">interface</span> <span class="cl">PlansState</span> {
+    plans:      <span class="cl">Plan</span>[];
+    isLoading:  <span class="op">boolean</span>;
+    fetchPlans:      () => <span class="cl">Promise</span><<span class="op">void</span>>;
+    createCotisation: (<span class="vr">data</span>: <span class="kw">any</span>) => <span class="cl">Promise</span><<span class="cl">Plan</span> | <span class="kw">null</span>>;
+    respondToFreeze:  (<span class="vr">id</span>: <span class="op">number</span>, <span class="vr">action</span>: <span class="st">'continue'</span>|<span class="st">'abandon'</span>) => <span class="cl">Promise</span><<span class="op">boolean</span>>;
+}
+
+<span class="kw">export const</span> <span class="fn">usePlansStore</span> = <span class="fn">create</span><<span class="cl">PlansState</span>>(<span class="kw">function</span>(<span class="vr">set</span>, <span class="vr">get</span>) {
+    <span class="kw">return</span> {
+        plans: [],
+        isLoading: <span class="kw">false</span>,
+
+        <span class="fn">fetchPlans</span>: <span class="kw">async</span> () => {
+            <span class="fn">set</span>({ isLoading: <span class="kw">true</span> });
+            <span class="kw">try</span> {
+                <span class="kw">const</span> <span class="vr">res</span> = <span class="kw">await</span> <span class="vr">api</span>.<span class="fn">get</span>(<span class="st">'/plans'</span>);
+                <span class="fn">set</span>({ plans: <span class="vr">res</span>.data });
+            } <span class="kw">finally</span> {
+                <span class="fn">set</span>({ isLoading: <span class="kw">false</span> });
+            }
+        },
+
+        <span class="fn">createCotisation</span>: <span class="kw">async</span> (<span class="vr">data</span>) => {
+            <span class="fn">set</span>({ isLoading: <span class="kw">true</span> });
+            <span class="kw">try</span> {
+                <span class="kw">const</span> <span class="vr">res</span> = <span class="kw">await</span> <span class="vr">api</span>.<span class="fn">post</span>(<span class="st">'/cotisations'</span>, <span class="vr">data</span>);
+                <span class="kw">const</span> <span class="vr">newPlan</span> = <span class="vr">res</span>.data.plan ?? <span class="vr">res</span>.data;
+                <span class="fn">set</span>((<span class="vr">s</span>) => ({ plans: [<span class="vr">newPlan</span>, ...<span class="vr">s</span>.plans] }));
+                <span class="fn">toast</span>.<span class="fn">success</span>(<span class="st">'Cotisation créée avec succès !'</span>);
+                <span class="kw">return</span> <span class="vr">newPlan</span>;
+            } <span class="kw">catch</span> (<span class="vr">err</span>: <span class="kw">any</span>) {
+                <span class="fn">toast</span>.<span class="fn">error</span>(<span class="vr">err</span>.response?.data?.message ?? <span class="st">'Erreur serveur'</span>);
+                <span class="kw">return null</span>;
+            } <span class="kw">finally</span> {
+                <span class="fn">set</span>({ isLoading: <span class="kw">false</span> });
+            }
+        },
+
+        <span class="fn">respondToFreeze</span>: <span class="kw">async</span> (<span class="vr">id</span>, <span class="vr">action</span>) => {
+            <span class="kw">try</span> {
+                <span class="kw">await</span> <span class="vr">api</span>.<span class="fn">post</span>(`/cotisations/${<span class="vr">id</span>}/freeze-response`, { action: <span class="vr">action</span> });
+                <span class="kw">await</span> <span class="vr">get</span>().<span class="fn">fetchPlans</span>(); <span class="cm">// Actualise l'état global</span>
+                <span class="fn">toast</span>.<span class="fn">success</span>(<span class="vr">action</span> === <span class="st">'continue'</span> ? <span class="st">'Plan repris !'</span> : <span class="st">'Plan abandonné'</span>);
+                <span class="kw">return true</span>;
+            } <span class="kw">catch</span> (<span class="vr">err</span>: <span class="kw">any</span>) {
+                <span class="fn">toast</span>.<span class="fn">error</span>(<span class="vr">err</span>.response?.data?.message ?? <span class="st">'Erreur'</span>);
+                <span class="kw">return false</span>;
+            }
+        },
+    };
+});</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 13</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 14 — FRONTEND (AXIOS + CALCUL)
+══════════════════════════════════ -->
+<div class="page">
+  <h3 class="subsection">4.9.2 Configuration Axios — Intercepteurs d'Authentification</h3>
+  <p>
+    Le client HTTP Axios est configuré avec des <strong>intercepteurs</strong> qui injectent
+    automatiquement le token d'authentification dans chaque requête, et redirigent vers la
+    page de connexion en cas de réponse 401 (token expiré ou invalide).
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>lib/api.ts — Instance Axios avec intercepteurs</span><span class="lang">TypeScript</span></div>
+    <pre><span class="cm">// src/lib/api.ts</span>
+<span class="kw">import</span> <span class="cl">axios</span> <span class="kw">from</span> <span class="st">'axios'</span>;
+
+<span class="kw">export const</span> <span class="vr">api</span> = <span class="cl">axios</span>.<span class="fn">create</span>({
+    baseURL: <span class="fn">import</span>.meta.env.<span class="cl">VITE_API_URL</span> ?? <span class="st">'http://localhost:8000/api'</span>,
+    headers: { <span class="st">'Content-Type'</span>: <span class="st">'application/json'</span>, <span class="st">'Accept'</span>: <span class="st">'application/json'</span> },
+    withCredentials: <span class="kw">true</span>,
+});
+
+<span class="cm">// Intercepteur REQUEST : injecte le Bearer token</span>
+<span class="vr">api</span>.interceptors.request.<span class="fn">use</span>((<span class="vr">config</span>) => {
+    <span class="kw">const</span> <span class="vr">token</span> = <span class="fn">localStorage</span>.<span class="fn">getItem</span>(<span class="st">'auth_token'</span>);
+    <span class="kw">if</span> (<span class="vr">token</span>) {
+        <span class="vr">config</span>.headers[<span class="st">'Authorization'</span>] = `Bearer ${<span class="vr">token</span>}`;
+    }
+    <span class="kw">return</span> <span class="vr">config</span>;
+});
+
+<span class="cm">// Intercepteur RESPONSE : gère l'expiration de session</span>
+<span class="vr">api</span>.interceptors.response.<span class="fn">use</span>(
+    (<span class="vr">response</span>) => <span class="vr">response</span>,
+    (<span class="vr">error</span>) => {
+        <span class="kw">if</span> (<span class="vr">error</span>.response?.status === <span class="nb">401</span>) {
+            <span class="fn">localStorage</span>.<span class="fn">removeItem</span>(<span class="st">'auth_token'</span>);
+            <span class="fn">window</span>.<span class="fn">location</span>.<span class="fn">href</span> = <span class="st">'/login'</span>; <span class="cm">// Redirection vers connexion</span>
+        }
+        <span class="kw">return</span> <span class="cl">Promise</span>.<span class="fn">reject</span>(<span class="vr">error</span>);
+    }
+);</pre>
+  </div>
+
+  <h3 class="subsection">4.9.3 Algorithme Côté Client — Prévisualisation du Calendrier</h3>
+  <p>
+    Pour offrir une expérience utilisateur optimale, le calendrier de cotisations est calculé
+    <strong>en temps réel dans le navigateur</strong> pendant que l'utilisateur remplit le formulaire
+    de création de plan. Cet algorithme TypeScript est le miroir exact de son équivalent PHP,
+    garantissant que la prévisualisation affichée correspond précisément à ce qui sera enregistré.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>lib/cotisationCalculations.ts — Algorithme frontend (extrait)</span><span class="lang">TypeScript</span></div>
+    <pre><span class="kw">export function</span> <span class="fn">calculateCotisationSchedule</span>(
+    <span class="vr">frequency</span>:   <span class="st">'daily'</span> | <span class="st">'weekly'</span> | <span class="st">'monthly'</span>,
+    <span class="vr">startDate</span>:   <span class="cl">Date</span>,
+    <span class="vr">endDate</span>:     <span class="cl">Date</span>,
+    <span class="vr">weekendMode</span>: <span class="st">'lun_ven'</span> | <span class="st">'lun_sam'</span> | <span class="st">'7j7'</span> = <span class="st">'7j7'</span>,
+    <span class="vr">dayOfWeek</span>?:  <span class="op">number</span>,
+    <span class="vr">dayOfMonth</span>?: <span class="op">number</span>
+): <span class="cl">ScheduleDate</span>[] {
+    <span class="kw">const</span> <span class="vr">dates</span>: <span class="cl">ScheduleDate</span>[] = [];
+    <span class="kw">const</span> <span class="vr">current</span> = <span class="kw">new</span> <span class="cl">Date</span>(<span class="vr">startDate</span>);
+    <span class="vr">current</span>.<span class="fn">setHours</span>(<span class="nb">0</span>, <span class="nb">0</span>, <span class="nb">0</span>, <span class="nb">0</span>);
+
+    <span class="cm">// Plan hebdomadaire : avancer au 1er jour choisi</span>
+    <span class="kw">if</span> (<span class="vr">frequency</span> === <span class="st">'weekly'</span> && <span class="vr">dayOfWeek</span> !== <span class="kw">undefined</span>) {
+        <span class="kw">const</span> <span class="vr">jsDay</span> = <span class="vr">dayOfWeek</span> === <span class="nb">7</span> ? <span class="nb">0</span> : <span class="vr">dayOfWeek</span>; <span class="cm">// ISO→JS (7=dim→0)</span>
+        <span class="kw">while</span> (<span class="vr">current</span>.<span class="fn">getDay</span>() !== <span class="vr">jsDay</span> && <span class="vr">current</span> <= <span class="vr">endDate</span>) {
+            <span class="vr">current</span>.<span class="fn">setDate</span>(<span class="vr">current</span>.<span class="fn">getDate</span>() + <span class="nb">1</span>);
+        }
+    }
+
+    <span class="kw">let</span> <span class="vr">iterations</span> = <span class="nb">0</span>;
+    <span class="kw">while</span> (<span class="vr">current</span> <= <span class="vr">endDate</span> && <span class="vr">iterations</span>++ < <span class="nb">1000</span>) {
+        <span class="kw">const</span> <span class="vr">day</span>       = <span class="vr">current</span>.<span class="fn">getDay</span>();
+        <span class="kw">const</span> <span class="vr">isWeekend</span> = <span class="vr">day</span> === <span class="nb">0</span> || <span class="vr">day</span> === <span class="nb">6</span>;
+        <span class="kw">let</span>   <span class="vr">include</span>   = <span class="kw">true</span>;
+
+        <span class="kw">if</span> (<span class="vr">frequency</span> === <span class="st">'daily'</span>) {
+            <span class="kw">if</span> (<span class="vr">weekendMode</span> === <span class="st">'lun_ven'</span> && <span class="vr">isWeekend</span>)   <span class="vr">include</span> = <span class="kw">false</span>;
+            <span class="kw">if</span> (<span class="vr">weekendMode</span> === <span class="st">'lun_sam'</span> && <span class="vr">day</span> === <span class="nb">0</span>)  <span class="vr">include</span> = <span class="kw">false</span>;
+        }
+        <span class="kw">if</span> (<span class="vr">include</span>) <span class="vr">dates</span>.<span class="fn">push</span>({ date: <span class="kw">new</span> <span class="cl">Date</span>(<span class="vr">current</span>), isWeekend });
+
+        <span class="cm">// Avance selon la fréquence</span>
+        <span class="kw">if</span>      (<span class="vr">frequency</span> === <span class="st">'daily'</span>)   <span class="vr">current</span>.<span class="fn">setDate</span>(<span class="vr">current</span>.<span class="fn">getDate</span>() + <span class="nb">1</span>);
+        <span class="kw">else if</span> (<span class="vr">frequency</span> === <span class="st">'weekly'</span>)  <span class="vr">current</span>.<span class="fn">setDate</span>(<span class="vr">current</span>.<span class="fn">getDate</span>() + <span class="nb">7</span>);
+        <span class="kw">else</span> {
+            <span class="vr">current</span>.<span class="fn">setMonth</span>(<span class="vr">current</span>.<span class="fn">getMonth</span>() + <span class="nb">1</span>);
+            <span class="kw">if</span> (<span class="vr">dayOfMonth</span>) <span class="fn">adjustMonthlyDate</span>(<span class="vr">current</span>, <span class="vr">dayOfMonth</span>);
+        }
+    }
+    <span class="kw">return</span> <span class="vr">dates</span>;
+}</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 14</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 15 — SÉCURITÉ & TÂCHES PLANIFIÉES
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.10 Sécurité Applicative</h2>
+  <p>
+    La sécurité de Zandapay est traitée à plusieurs niveaux pour répondre aux exigences d'une
+    application financière. Le tableau ci-dessous récapitule les principales mesures implémentées :
+  </p>
+
+  <p class="table-caption">Tableau 3 — Mesures de sécurité par couche</p>
+  <table>
+    <thead><tr><th>Domaine</th><th>Menace couverte</th><th>Mécanisme</th></tr></thead>
+    <tbody>
+      <tr><td>Authentification</td><td>Comptes factices</td><td>Vérification OTP email (10 min)</td></tr>
+      <tr><td>Authentification</td><td>Force brute mot de passe</td><td>Rate limiting : 5 req/min par IP</td></tr>
+      <tr><td>2FA</td><td>Compromission de compte</td><td>Code temporaire (10 min), 3 envois/min</td></tr>
+      <tr><td>Données personnelles</td><td>Fuite base de données</td><td>Chiffrement AES-256 du téléphone</td></tr>
+      <tr><td>Webhook</td><td>Fausse confirmation paiement</td><td>Signature HMAC-SHA256 (temps constant)</td></tr>
+      <tr><td>Webhook</td><td>Double crédit</td><td>Vérification d'idempotence sur feda_reference</td></tr>
+      <tr><td>Concurrence</td><td>Race condition sur wallet</td><td>SELECT FOR UPDATE (lockForUpdate)</td></tr>
+      <tr><td>API</td><td>CSRF / injection</td><td>Sanctum + validation Laravel + Zod (TS)</td></tr>
+      <tr><td>Conformité</td><td>Traçabilité comptable</td><td>Table transactions immuable (balance_before/after)</td></tr>
+      <tr><td>Audit</td><td>Actions suspectes</td><td>Table audit_logs (action, IP, timestamp)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="section">4.11 Tâches Planifiées (Scheduler)</h2>
+  <p>
+    Plusieurs processus métier doivent s'exécuter de manière autonome et périodique, sans
+    intervention humaine. Laravel propose un planificateur intégré (<em>Task Scheduler</em>)
+    permettant de définir ces tâches comme des commandes Artisan déclenchées par un cron unique.
+  </p>
+
+  <p class="table-caption">Tableau 4 — Commandes Artisan planifiées</p>
+  <table>
+    <thead><tr><th>Commande</th><th>Fréquence</th><th>Rôle</th></tr></thead>
+    <tbody>
+      <tr><td><code>transactions:expire</code></td><td>Chaque minute</td><td>Expire les transactions FedaPay non confirmées (TTL 30 min)</td></tr>
+      <tr><td><code>cotisations:check-status</code></td><td>2× / jour (8h, 20h)</td><td>Gèle les retardataires, débloque les pénalités, notifie les milestones</td></tr>
+      <tr><td><code>notifications:send-reminders</code></td><td>Quotidien à 08h00</td><td>Rappels de cotisation et notifications de plans débloqués</td></tr>
+      <tr><td><code>tontine:check-grace-periods</code></td><td>Toutes les heures</td><td>Gère les défauts de paiement dans les tontines</td></tr>
+      <tr><td><code>score:compute</code></td><td>Quotidien à 02h00</td><td>Recalcule le score de fiabilité de tous les utilisateurs actifs</td></tr>
+      <tr><td><code>loans:check-repayments</code></td><td>Quotidien à 09h00</td><td>Marque les mensualités en retard et déclare les prêts en défaut après 7 jours</td></tr>
+      <tr><td><code>finance:verify-integrity</code></td><td>Quotidien à 03h00</td><td>Vérifie l'invariant comptable (SUM débits = SUM crédits) et la cohérence wallet/ledger — log CRITICAL si anomalie</td></tr>
+      <tr><td><code>notifications:clean-old</code></td><td>Hebdomadaire (dim. 00h)</td><td>Supprime les notifications lues de plus de 30 jours</td></tr>
+    </tbody>
+  </table>
+
+  <div class="code-block">
+    <div class="code-label"><span>routes/console.php — Définition du planning (Laravel 11+)</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">// Laravel 11 : le scheduler est défini dans routes/console.php</span>
+<span class="cm">// (plus de Console/Kernel.php — remplacé par bootstrap/app.php)</span>
+
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'transactions:expire'</span>)-><span class="fn">everyMinute</span>();
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'cotisations:check-status'</span>)-><span class="fn">twiceDaily</span>(<span class="nm">8</span>, <span class="nm">20</span>);
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'notifications:send-reminders'</span>)-><span class="fn">dailyAt</span>(<span class="st">'08:00'</span>);
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'tontine:check-grace-periods'</span>)-><span class="fn">hourly</span>();
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'score:compute'</span>)-><span class="fn">dailyAt</span>(<span class="st">'02:00'</span>);
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'loans:check-repayments'</span>)-><span class="fn">dailyAt</span>(<span class="st">'09:00'</span>);
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'finance:verify-integrity --alert-only'</span>)-><span class="fn">dailyAt</span>(<span class="st">'03:00'</span>);
+<span class="cl">Schedule</span>::<span class="fn">command</span>(<span class="st">'notifications:clean-old'</span>)-><span class="fn">weekly</span>()-><span class="fn">sundays</span>()-><span class="fn">at</span>(<span class="st">'00:00'</span>);</pre>
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 15</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 16 — FEDAPAY PAYOUT (RETRAITS)
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.12 Flux de Retrait — FedaPay Payout</h2>
+  <p>
+    En complément du flux de dépôt (section 4.8), Zandapay intègre l'<strong>API FedaPay
+    Payout</strong> pour permettre aux utilisateurs de retirer leurs fonds directement sur leur
+    téléphone Mobile Money. Contrairement au dépôt où c'est l'utilisateur qui envoie de l'argent
+    vers Zandapay, le <em>payout</em> (paiement sortant) est un virement effectué depuis le
+    <strong>compte marchand Zandapay</strong> vers le numéro Mobile Money de l'utilisateur.
+  </p>
+
+  <h3 class="subsection">4.12.1 Double Mode de Traitement selon le Montant</h3>
+  <p>
+    Pour maîtriser le risque financier, Zandapay applique une politique de seuil sur les retraits.
+    La méthode <code>initiateWithdrawal()</code> — littéralement <em>déclenchement d'un retrait</em>
+    — du <code>WalletService</code> crée systématiquement un paiement sortant (<em>payout</em>) en
+    état de brouillon sur FedaPay, puis choisit le mode de traitement selon le montant :
+  </p>
+
+  <p class="table-caption">Tableau 5 — Règles de traitement des retraits par seuil</p>
+  <table>
+    <thead><tr><th>Montant demandé</th><th>Traitement automatique</th><th>Statut résultant</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>&lt; 100 000 FCFA</td>
+        <td><code>sendNow()</code> <em>(envoi immédiat)</em> appelé automatiquement</td>
+        <td><code>completed</code> — traité sans délai</td>
+      </tr>
+      <tr>
+        <td>≥ 100 000 FCFA</td>
+        <td>Payout reste en brouillon — l'administrateur valide manuellement dans l'onglet "Validation"</td>
+        <td><code>pending</code> <em>(en attente)</em> jusqu'à la décision admin</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection">4.12.2 Schéma du Flux de Retrait</h3>
+
+  <svg viewBox="0 0 560 320" width="100%" style="display:block;margin:14px 0;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="pw" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a4f85"/></marker>
+      <marker id="pwr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#1a6b3c"/></marker>
+      <marker id="pwa" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><polygon points="0,0 0,8 9,4" fill="#d6a000"/></marker>
+    </defs>
+    <!-- Actors -->
+    <rect x="4"   y="6" width="90"  height="52" rx="10" fill="#dae8fc" stroke="#6c8ebf" stroke-width="2"/>
+    <text x="49" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#1a4f85">👤 Utilisateur</text>
+    <text x="49" y="46" text-anchor="middle" font-family="Arial" font-size="8"   fill="#666">Mobile Money</text>
+
+    <rect x="130" y="6" width="100" height="52" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+    <text x="180" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#1a6b3c">⚙️ API Laravel</text>
+    <text x="180" y="46" text-anchor="middle" font-family="Arial" font-size="8"   fill="#666">WalletService</text>
+
+    <rect x="270" y="6" width="100" height="52" rx="10" fill="#e1d5e7" stroke="#9673a6" stroke-width="2"/>
+    <text x="320" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#5a3a7c">🛡️ Administrateur</text>
+    <text x="320" y="46" text-anchor="middle" font-family="Arial" font-size="8"   fill="#666">≥ 100 000 F</text>
+
+    <rect x="406" y="6" width="150" height="52" rx="10" fill="#ffe6cc" stroke="#d6b656" stroke-width="2"/>
+    <text x="481" y="28" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10" fill="#7a4f00">💳 FedaPay Payout</text>
+    <text x="481" y="46" text-anchor="middle" font-family="Arial" font-size="8"   fill="#7a4f00">Compte marchand Zandapay</text>
+
+    <!-- Lifelines -->
+    <line x1="49"  y1="58" x2="49"  y2="312" stroke="#6c8ebf" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+    <line x1="180" y1="58" x2="180" y2="312" stroke="#82b366" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+    <line x1="320" y1="58" x2="320" y2="312" stroke="#9673a6" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+    <line x1="481" y1="58" x2="481" y2="312" stroke="#d6b656" stroke-width="1" stroke-dasharray="4,4" opacity=".5"/>
+
+    <!-- Step 1 -->
+    <circle cx="18" cy="86" r="8" fill="#1a6b3c"/><text x="18" y="90" text-anchor="middle" font-family="Arial" font-size="8" fill="white" font-weight="bold">1</text>
+    <line x1="49" y1="86" x2="172" y2="86" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#pw)"/>
+    <text x="110" y="80" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a4f85">POST /api/withdrawals/request  {amount, phone}</text>
+
+    <!-- API action box 1 -->
+    <rect x="148" y="94" width="166" height="28" rx="4" fill="#f0f7f3" stroke="#82b366" stroke-width="1"/>
+    <text x="231" y="106" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">Débite available_balance</text>
+    <text x="231" y="117" text-anchor="middle" font-family="Arial" font-size="8" fill="#1a6b3c">Crée Payout FedaPay (brouillon)</text>
+
+    <!-- Step 2: to FedaPay API -->
+    <circle cx="18" cy="138" r="8" fill="#1a6b3c"/><text x="18" y="142" text-anchor="middle" font-family="Arial" font-size="8" fill="white" font-weight="bold">2</text>
+    <line x1="180" y1="138" x2="473" y2="138" stroke="#1a4f85" stroke-width="1.5" marker-end="url(#pw)"/>
+    <text x="326" y="132" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a4f85">Payout::create({amount, mode, customer}) → feda_reference stocké</text>
+
+    <!-- BRANCH: < 100k -->
+    <rect x="4" y="155" width="556" height="18" rx="5" fill="#d5e8d4" stroke="#82b366" stroke-width="1"/>
+    <text x="280" y="167" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c" font-style="italic">Si montant &lt; 100 000 FCFA → sendNow() automatique</text>
+
+    <circle cx="18" cy="185" r="8" fill="#1a6b3c"/><text x="18" y="189" text-anchor="middle" font-family="Arial" font-size="8" fill="white" font-weight="bold">3a</text>
+    <line x1="180" y1="185" x2="473" y2="185" stroke="#1a6b3c" stroke-width="1.5" marker-end="url(#pwr)"/>
+    <text x="326" y="179" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">sendNow() → virement déclenché immédiatement ✓</text>
+
+    <!-- BRANCH: ≥ 100k -->
+    <rect x="4" y="200" width="556" height="18" rx="5" fill="#fff2cc" stroke="#d6b656" stroke-width="1"/>
+    <text x="280" y="212" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#7a5c00" font-style="italic">Si montant ≥ 100 000 FCFA → validation admin requise</text>
+
+    <circle cx="18" cy="232" r="8" fill="#d6a000"/><text x="18" y="236" text-anchor="middle" font-family="Arial" font-size="8" fill="white" font-weight="bold">3b</text>
+    <line x1="180" y1="232" x2="312" y2="232" stroke="#d6a000" stroke-width="1.5" marker-end="url(#pwa)"/>
+    <text x="246" y="226" text-anchor="middle" font-family="Arial" font-size="8" fill="#7a5c00">Admin reçoit alerte — onglet "Validation"</text>
+
+    <circle cx="18" cy="258" r="8" fill="#d6a000"/><text x="18" y="262" text-anchor="middle" font-family="Arial" font-size="8" fill="white" font-weight="bold">3c</text>
+    <line x1="320" y1="258" x2="473" y2="258" stroke="#d6a000" stroke-width="1.5" marker-end="url(#pwa)"/>
+    <text x="396" y="252" text-anchor="middle" font-family="Arial" font-size="8" fill="#7a5c00">Payout::retrieve(id)->sendNow() → virement déclenché</text>
+
+    <!-- Step 4: notification -->
+    <circle cx="18" cy="285" r="8" fill="#1a6b3c"/><text x="18" y="289" text-anchor="middle" font-family="Arial" font-size="8" fill="white" font-weight="bold">4</text>
+    <line x1="176" y1="285" x2="57" y2="285" stroke="#1a6b3c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#pwr)"/>
+    <text x="116" y="279" text-anchor="middle" font-family="Arial" font-size="8.5" fill="#1a6b3c">Notification "Retrait de X FCFA effectué ✓" + status=completed</text>
+  </svg>
+
+  <h3 class="subsection">4.12.3 Gestion du Refus (rejectWithdrawal)</h3>
+  <p>
+    Si l'administrateur clique <strong>Rejeter</strong>, ou si FedaPay retourne une erreur lors du
+    <code>sendNow()</code>, la méthode <code>refundFailedWithdrawal()</code> — remboursement d'un
+    retrait échoué — est appelée. Elle recrédite le <code>available_balance</code> (solde
+    disponible) du montant préalablement débité, crée une transaction de type <code>refund</code>
+    (remboursement) dans le journal comptable, et envoie une notification à l'utilisateur. Le solde
+    de l'utilisateur est ainsi restauré comme si le retrait n'avait jamais eu lieu.
+  </p>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 16</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 17 — CAUTION ET PÉNALITÉS
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.13 Système de Caution et de Pénalités</h2>
+  <p>
+    Pour assurer la solidarité financière et dissuader les comportements défaillants, Zandapay
+    intègre deux mécanismes de protection complémentaires : la <strong>caution</strong> dans les
+    tontines de groupe, et le système de <strong>pénalités de résiliation</strong> dans les
+    cotisations individuelles.
+  </p>
+
+  <h3 class="subsection">4.13.1 La Caution dans les Tontines — Principe et Fonctionnement</h3>
+  <p>
+    Lorsqu'un membre rejoint une tontine, il verse un <strong>dépôt de garantie</strong> appelé
+    <em>caution</em>. Ce montant est immédiatement bloqué dans la colonne
+    <code>locked_balance</code> (solde bloqué) de son portefeuille : il n'est ni disponible au
+    retrait, ni comptabilisé dans le pot collectif de la tontine. La caution reste immobilisée
+    pendant toute la durée de la tontine.
+  </p>
+  <p>
+    Son rôle est de protéger les autres membres : si un contributeur ne paie pas sa part à temps
+    lors d'un tour, sa caution couvre automatiquement le montant manquant. Le bénéficiaire du tour
+    reçoit toujours la cagnotte complète, quel que soit le comportement des autres membres.
+    Le champ <code>caution_used</code> — <em>caution utilisée</em> — dans la table
+    <code>plan_members</code> enregistre si la garantie d'un membre a dû intervenir.
+  </p>
+
+  <p class="table-caption">Tableau 6 — Cycle de vie de la caution selon le comportement du membre</p>
+  <table>
+    <thead><tr><th>Comportement du membre</th><th>Sort de la caution</th><th>Impact sur le classement de fiabilité</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Paie toutes ses contributions à temps</td>
+        <td>Remboursée intégralement à la fin de la tontine</td>
+        <td>Score de ponctualité maximal</td>
+      </tr>
+      <tr>
+        <td>Retard dans les 24 h (période de grâce)</td>
+        <td>Caution non utilisée si le paiement arrive à temps</td>
+        <td>Légère baisse du score de ponctualité</td>
+      </tr>
+      <tr>
+        <td>Défaut confirmé (> 24 h)</td>
+        <td><code>caution_used = true</code> — caution couvre le pot manquant</td>
+        <td>Forte baisse du score ; membre signalé dans le classement</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Champ <code>payout_on_hold</code></strong> (versement suspendu) : si un membre a
+    utilisé sa caution, son propre tour de réception peut être suspendu jusqu'à régularisation.
+    L'organisateur de la tontine consulte ce classement via l'endpoint
+    <code>GET /tontines/{id}/reliability</code> (fiabilité des membres), accessible uniquement
+    à l'organisateur.
+  </div>
+
+  <h3 class="subsection">4.13.2 Pénalités sur Abandon d'un Plan Individuel</h3>
+  <p>
+    Lorsqu'un plan d'épargne individuel est <strong>gelé</strong> faute de cotisations payées, et
+    que l'utilisateur choisit de l'<strong>abandonner</strong> plutôt que de régulariser ses
+    arriérés, une pénalité financière est prélevée sur le montant déjà économisé. Cette mesure
+    dissuade les abandons abusifs qui créeraient une instabilité pour la plateforme.
+  </p>
+  <p>
+    La méthode <code>handleAbandonPlan()</code> — <em>gestion de l'abandon d'un plan</em> — ne
+    libère pas les fonds immédiatement : elle programme un délai de pénalité
+    (<code>PENALTY_DELAYS</code>) avant le remboursement partiel. La commande planifiée
+    <code>cotisations:release-penalty</code> (<em>libération des fonds après pénalité</em>) exécutée
+    chaque jour à 1h00 du matin détecte les plans arrivés à expiration de ce délai et transfère
+    le solde net dans le <code>available_balance</code> de l'utilisateur.
+  </p>
+
+  <p class="table-caption">Tableau 7 — Délais de pénalité par fréquence de cotisation</p>
+  <table>
+    <thead><tr><th>Fréquence du plan</th><th>Délai avant remboursement</th><th>Justification</th></tr></thead>
+    <tbody>
+      <tr><td>Quotidien (<em>daily</em>)</td><td>2 jours</td><td>Cycle court, impact modéré</td></tr>
+      <tr><td>Hebdomadaire (<em>weekly</em>)</td><td>5 jours</td><td>Engagement intermédiaire</td></tr>
+      <tr><td>Mensuel (<em>monthly</em>)</td><td>10 jours</td><td>Engagement long terme, pénalité plus dissuasive</td></tr>
+    </tbody>
+  </table>
+
+  <p class="table-caption">Tableau 8 — Comportement selon l'action choisie après gel du plan</p>
+  <table>
+    <thead><tr><th>Action utilisateur</th><th>Méthode appelée</th><th>Résultat</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Reprendre (<em>continue</em>)</td>
+        <td><code>handleContinuePlan()</code> — reprise du plan</td>
+        <td>Paie les arriérés via Mobile Money → plan redevient <code>active</code></td>
+      </tr>
+      <tr>
+        <td>Abandonner (<em>abandon</em>)</td>
+        <td><code>handleAbandonPlan()</code> — abandon du plan</td>
+        <td>Délai de pénalité déclenché → fonds nets remboursés après X jours</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Principe de protection :</strong> La pénalité ne peut jamais excéder les fonds déjà
+    économisés. L'utilisateur récupère toujours une fraction positive de son épargne. Le montant
+    exact est calculé par le <code>PenaltyService</code> (service des pénalités) en tenant compte
+    du nombre de cotisations manquées et de la durée du plan.
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 17</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 18 — SCORE DE FIABILITÉ (FICO)
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.14 Score de Fiabilité Financière (Style FICO)</h2>
+  <p>
+    Zandapay intègre un système de <strong>notation comportementale</strong> inspiré du modèle
+    FICO (Fair Isaac Corporation), le standard mondial d'évaluation de la solvabilité. L'objectif
+    est double : permettre à chaque utilisateur de visualiser sa progression en tant qu'épargnant
+    discipliné, et fournir aux organisateurs de tontines un indicateur objectif pour évaluer la
+    fiabilité des membres qu'ils acceptent dans leur groupe. L'ensemble de cette logique est
+    centralisée dans l'<code>AnalyticsService</code> (service d'analyse comportementale).
+  </p>
+
+  <h3 class="subsection">4.14.1 Les Quatre Indicateurs de Base</h3>
+  <p>
+    Avant de calculer le score global, le système calcule trois métriques comportementales
+    indépendantes à partir des données réelles d'utilisation de la plateforme :
+  </p>
+
+  <p class="table-caption">Tableau 9 — Indicateurs comportementaux de l'AnalyticsService</p>
+  <table>
+    <thead><tr><th>Indicateur (nom technique)</th><th>Nom lisible</th><th>Calcul</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>punctuality_score</code></td>
+        <td>Score de ponctualité</td>
+        <td>% de cotisations payées exactement à la date prévue sur le total des échéances passées</td>
+      </tr>
+      <tr>
+        <td><code>reliability_rate</code></td>
+        <td>Taux de fiabilité</td>
+        <td>Nombre de cotisations réellement effectuées ÷ nombre de cotisations attendues (tous plans)</td>
+      </tr>
+      <tr>
+        <td><code>tontine_score</code></td>
+        <td>Score tontine</td>
+        <td>Ponctualité dans les paiements de tontines collectives (contributions sur les tours actifs)</td>
+      </tr>
+      <tr>
+        <td><code>global_score</code></td>
+        <td>Score global pondéré</td>
+        <td>ponctualité × 40% + fiabilité × 40% + tontine × 20% → résultat sur 100</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection">4.14.2 Calcul du Credit Score 0–850</h3>
+  <p>
+    Le <code>credit_score</code> (score de crédit) est un entier entre 0 et 850, calculé par la
+    méthode privée <code>computeCreditScore()</code> à partir du score global pondéré. Il intègre
+    un <strong>facteur d'activité</strong> qui empêche un utilisateur sans historique d'obtenir
+    un score élevé, ainsi que des <strong>bonus de fidélité</strong> récompensant la régularité
+    sur le long terme.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>AnalyticsService — computeCreditScore() (calcul du score de crédit)</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">/**
+ * Formule : base = globalScore × 7.5 × facteurActivité
+ * (max 750 points de base)
+ *
+ * facteurActivité = min(1.0, totalCotisationsDues / 10)
+ * → Un utilisateur sans cotisations ne peut pas dépasser ~200
+ * → Le score plein n'est atteint qu'après 10+ cotisations réelles
+ *
+ * Bonus fidélité (max +100 points supplémentaires) :
+ *   - Ancienneté du compte  : jusqu'à +40 points
+ *   - Streak (séquence de paiements consécutifs sans retard) : jusqu'à +40
+ *   - Plans complétés       : jusqu'à +20 points
+ */</span>
+<span class="kw">private function</span> <span class="fn">computeCreditScore</span>(<span class="op">int</span> <span class="vr">$globalScore</span>, <span class="cl">User</span> <span class="vr">$user</span>,
+                                   <span class="op">int</span> <span class="vr">$streak</span>, <span class="op">int</span> <span class="vr">$completedPlans</span>, <span class="op">int</span> <span class="vr">$totalDue</span>): <span class="op">int</span>
+{
+    <span class="cm">// Facteur d'activité : 0 cotisation → 0, 10+ → score plein</span>
+    <span class="vr">$activityFactor</span> = <span class="fn">min</span>(<span class="nb">1.0</span>, <span class="vr">$totalDue</span> / <span class="nb">10</span>);
+    <span class="vr">$base</span>   = (<span class="op">int</span>) <span class="fn">round</span>(<span class="vr">$globalScore</span> * <span class="nb">7.5</span> * <span class="vr">$activityFactor</span>); <span class="cm">// 0-750</span>
+    <span class="vr">$bonus</span>  = <span class="nb">0</span>;
+
+    <span class="cm">// Bonus ancienneté (fidélité long terme)</span>
+    <span class="vr">$months</span> = (<span class="op">int</span>) <span class="vr">$user</span>->created_at-><span class="fn">diffInMonths</span>(<span class="fn">now</span>());
+    <span class="kw">if</span> (<span class="vr">$months</span> >= <span class="nb">12</span>) <span class="vr">$bonus</span> += <span class="nb">40</span>;
+    <span class="kw">elseif</span> (<span class="vr">$months</span> >= <span class="nb">6</span>)  <span class="vr">$bonus</span> += <span class="nb">25</span>;
+    <span class="kw">elseif</span> (<span class="vr">$months</span> >= <span class="nb">3</span>)  <span class="vr">$bonus</span> += <span class="nb">10</span>;
+
+    <span class="cm">// Bonus streak : séquence de paiements sans interruption</span>
+    <span class="kw">if</span> (<span class="vr">$streak</span> >= <span class="nb">30</span>) <span class="vr">$bonus</span> += <span class="nb">40</span>;
+    <span class="kw">elseif</span> (<span class="vr">$streak</span> >= <span class="nb">10</span>) <span class="vr">$bonus</span> += <span class="nb">20</span>;
+    <span class="kw">elseif</span> (<span class="vr">$streak</span> >= <span class="nb">5</span>)  <span class="vr">$bonus</span> += <span class="nb">10</span>;
+
+    <span class="cm">// Bonus plans complétés (objectifs d'épargne atteints)</span>
+    <span class="kw">if</span> (<span class="vr">$completedPlans</span> >= <span class="nb">3</span>) <span class="vr">$bonus</span> += <span class="nb">20</span>;
+    <span class="kw">elseif</span> (<span class="vr">$completedPlans</span> >= <span class="nb">1</span>) <span class="vr">$bonus</span> += <span class="nb">10</span>;
+
+    <span class="kw">return</span> <span class="fn">min</span>(<span class="nb">850</span>, <span class="vr">$base</span> + <span class="vr">$bonus</span>);
+}</pre>
+  </div>
+
+  <h3 class="subsection">4.14.3 Paliers (Tiers) du Credit Score</h3>
+
+  <p class="table-caption">Tableau 10 — Paliers du score de crédit Zandapay (CREDIT_TIERS)</p>
+  <table>
+    <thead><tr><th>Palier</th><th>Plage de score</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td>🔵 Diamant</td><td>750 – 850</td><td>Épargnant exemplaire, historique parfait sur le long terme</td></tr>
+      <tr><td>🟣 Platine</td><td>650 – 749</td><td>Très fiable, quelques retards mineurs</td></tr>
+      <tr><td>🟡 Or</td><td>500 – 649</td><td>Fiabilité correcte, place à l'amélioration</td></tr>
+      <tr><td>⚪ Argent</td><td>300 – 499</td><td>Historique irrégulier, plusieurs cotisations manquées</td></tr>
+      <tr><td>🟤 Bronze</td><td>0 – 299</td><td>Peu d'historique ou comportement défaillant fréquent</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="subsection">4.14.4 Fiabilité des Membres d'une Tontine</h3>
+  <p>
+    L'organisateur d'une tontine accède au classement de fiabilité de ses membres via
+    <code>getTontineReliability()</code> (fiabilité des membres d'une tontine). Pour chaque
+    membre, le système retourne : le score de ponctualité, le nombre de cotisations à l'heure
+    et en retard, l'état de la caution (<code>caution_used</code>), le taux de pénalité
+    (<code>penalty_rate</code>) et si son versement est suspendu (<code>payout_on_hold</code>).
+    Cette transparence permet à l'organisateur de prendre des décisions éclairées en cas de litige.
+  </p>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 18</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 19 — MODULE MICRO-CRÉDIT (FinancingService)
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.15 Module de Micro-Crédit (FinancingService)</h2>
+  <p>
+    Zandapay propose un service de <strong>micro-prêts</strong> basé sur l'historique d'épargne
+    de l'utilisateur. Imagine que tu as mis de l'argent de côté chaque mois pendant 6 mois :
+    Zandapay te récompense en te proposant d'emprunter une somme supplémentaire à un taux
+    avantageux. Plus tu as épargné régulièrement, plus tu peux emprunter, et moins les intérêts
+    sont élevés. Tout est géré par le <code>FinancingService</code> (le service de financement).
+  </p>
+
+  <h3 class="subsection">4.15.1 Règles d'Éligibilité — Qui peut emprunter ?</h3>
+  <p>
+    Pour accéder au micro-crédit, un utilisateur doit remplir toutes les conditions suivantes :
+    avoir un <strong>score de crédit ≥ 600</strong>, ne pas avoir de prêt en cours, et avoir
+    effectué des épargnes (transactions de type <em>lock</em>) durant les 6 derniers mois.
+    Le <strong>plafond de prêt</strong> (<em>montant maximum empruntable</em>) est calculé comme
+    un pourcentage de l'épargne totale des 6 mois, selon le palier du score.
+  </p>
+
+  <p class="table-caption">Tableau 12 — Paliers de micro-crédit selon le score de fiabilité</p>
+  <table>
+    <thead><tr><th>Palier</th><th>Score requis</th><th>Plafond (% de l'épargne 6 mois)</th><th>Taux mensuel</th><th>Durée max</th></tr></thead>
+    <tbody>
+      <tr><td>🟡 Or</td><td>500 – 649</td><td>30 % de l'épargne</td><td>3 % / mois</td><td>3 mois</td></tr>
+      <tr><td>🟣 Platine</td><td>650 – 749</td><td>50 % de l'épargne</td><td>2 % / mois</td><td>3 mois</td></tr>
+      <tr><td>🔵 Diamant</td><td>750 – 850</td><td>70 % de l'épargne</td><td>1 % / mois</td><td>3 mois</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Exemple concret :</strong> Tu as épargné 200 000 FCFA en 6 mois et ton score est Platine (680).
+    Tu peux emprunter jusqu'à 100 000 FCFA (50% × 200 000) à 2%/mois.
+    Pour 1 mois, tu rembourseras 102 000 FCFA. Pour 2 mois, environ 51 480 FCFA/mois.
+  </div>
+
+  <h3 class="subsection">4.15.2 Formule PMT — Calcul de la Mensualité</h3>
+  <p>
+    Le montant de chaque mensualité est calculé par la <strong>formule PMT</strong>
+    (<em>Payment</em> — paiement périodique). Pense-y comme la réponse à la question :
+    <em>"Si j'emprunte X FCFA sur N mois à un taux mensuel r, combien dois-je rembourser chaque mois ?"</em>
+    La formule garantit que chaque mois tu rembourses une part des intérêts ET une part du capital.
+  </p>
+
+  <div class="code-block">
+    <div class="code-label"><span>FinancingService — calcPMT() (mensualité de remboursement)</span><span class="lang">PHP</span></div>
+    <pre><span class="cm">/**
+ * Formule PMT (Payment) — mensualité constante :
+ *
+ *         P × r
+ * PMT = ─────────────
+ *       1 − (1+r)^−n
+ *
+ * où :
+ *   P = montant emprunté (principal)
+ *   r = taux mensuel en décimal (ex : 2% → 0.02)
+ *   n = nombre de mois
+ *
+ * Exemple : 30 000 FCFA sur 3 mois à 2%/mois → 10 414 FCFA/mois
+ * Total remboursé = 31 242 FCFA (dont 1 242 FCFA d'intérêts)
+ */</span>
+<span class="kw">private function</span> <span class="fn">calcPMT</span>(<span class="op">int</span> <span class="vr">$principal</span>, <span class="op">float</span> <span class="vr">$monthlyRate</span>, <span class="op">int</span> <span class="vr">$months</span>): <span class="op">int</span>
+{
+    <span class="kw">if</span> (<span class="vr">$monthlyRate</span> == <span class="nb">0</span>) <span class="kw">return</span> (<span class="op">int</span>) <span class="fn">ceil</span>(<span class="vr">$principal</span> / <span class="vr">$months</span>);
+    <span class="vr">$r</span>   = <span class="vr">$monthlyRate</span> / <span class="nb">100</span>;
+    <span class="vr">$pmt</span> = <span class="vr">$principal</span> * <span class="vr">$r</span> / (<span class="nb">1</span> - <span class="fn">pow</span>(<span class="nb">1</span> + <span class="vr">$r</span>, -<span class="vr">$months</span>));
+    <span class="kw">return</span> (<span class="op">int</span>) <span class="fn">ceil</span>(<span class="vr">$pmt</span>);
+}</pre>
+  </div>
+
+  <h3 class="subsection">4.15.3 Flux Complet — De la Demande au Remboursement</h3>
+  <p>
+    Voici les 4 étapes du cycle de vie d'un micro-prêt dans Zandapay :
+  </p>
+  <ol>
+    <li><strong>Vérification de l'éligibilité</strong> — <code>GET /api/financing/eligibility</code> :
+      le système vérifie le score, l'absence de prêt actif, et calcule le plafond et le taux.</li>
+    <li><strong>Simulation</strong> — <code>POST /api/financing/simulate</code> :
+      l'utilisateur choisit un montant et une durée (1, 2 ou 3 mois) ; le tableau de remboursement
+      est calculé avec PMT, sans rien créer en base.</li>
+    <li><strong>Demande de prêt</strong> — <code>POST /api/financing/apply</code> :
+      le prêt est créé en base (table <code>micro_loans</code>), les mensualités sont enregistrées
+      (table <code>loan_repayments</code>), et le montant emprunté est <strong>crédité
+      immédiatement</strong> dans le portefeuille disponible (<code>available_balance</code>).</li>
+    <li><strong>Remboursement</strong> — <code>POST /api/financing/repay/{id}</code> :
+      la mensualité est <strong>débitée</strong> du portefeuille disponible, la mensualité passe
+      à l'état <code>paid</code>, et le prêt passe à <code>completed</code> quand toutes les
+      mensualités sont remboursées.</li>
+  </ol>
+
+  <div class="note">
+    <strong>Tâche automatique :</strong> Chaque jour à 9h00, la commande
+    <code>loans:check-repayments</code> passe en revue toutes les mensualités non payées.
+    Si une mensualité dépasse sa date limite, elle est marquée <code>late</code> (en retard).
+    Après 7 jours de retard, le prêt entier est déclaré <code>defaulted</code> (en défaut),
+    ce qui pénalise fortement le score de crédit de l'utilisateur.
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 19</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 20 — GLOSSAIRE DES TERMES TECHNIQUES
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">4.16 Glossaire des Termes Techniques</h2>
+  <p>
+    Quand on programme une application, on utilise beaucoup de mots en anglais parce que
+    c'est la langue internationale du code informatique. Ce glossaire traduit et explique
+    <strong>tous les mots techniques</strong> rencontrés dans le code source de Zandapay,
+    comme si on les expliquait à quelqu'un qui ne programme pas.
+  </p>
+
+  <p class="table-caption">Tableau 11 — Glossaire des termes de code (anglais → français expliqué simplement)</p>
+  <table>
+    <thead><tr><th>Terme anglais (code)</th><th>Traduction / Rôle</th><th>Contexte d'utilisation</th></tr></thead>
+    <tbody>
+      <tr><td><code>available_balance</code></td><td>Solde disponible</td><td>Fonds librement retirables dans le portefeuille</td></tr>
+      <tr><td><code>locked_balance</code></td><td>Solde bloqué</td><td>Fonds engagés dans un plan ou une caution de tontine</td></tr>
+      <tr><td><code>credit()</code></td><td>Créditer le portefeuille</td><td>Méthode WalletService appelée après confirmation d'un dépôt</td></tr>
+      <tr><td><code>withdrawal</code></td><td>Retrait de fonds</td><td>Opération par laquelle l'utilisateur récupère son argent via Mobile Money</td></tr>
+      <tr><td><code>initiateWithdrawal()</code></td><td>Déclencher un retrait</td><td>Débite le solde et crée le payout FedaPay en brouillon</td></tr>
+      <tr><td><code>refundFailedWithdrawal()</code></td><td>Rembourser un retrait échoué</td><td>Recrédite le solde si le paiement FedaPay échoue ou est rejeté</td></tr>
+      <tr><td><code>sendNow()</code></td><td>Envoyer immédiatement</td><td>Méthode FedaPay Payout qui déclenche le virement vers le téléphone</td></tr>
+      <tr><td><code>lockForUpdate()</code></td><td>Verrouiller pour mise à jour</td><td>Instruction SQL bloquant les accès concurrents sur le portefeuille</td></tr>
+      <tr><td><code>softDeletes()</code></td><td>Suppression logique</td><td>L'enregistrement est marqué supprimé (deleted_at) mais reste en base</td></tr>
+      <tr><td><code>rotation_order_draft</code></td><td>Ordre de rotation en brouillon</td><td>JSON définissant l'ordre de passage des membres dans la tontine</td></tr>
+      <tr><td><code>number_of_hands</code></td><td>Nombre de parts</td><td>Un membre peut cotiser pour plusieurs "mains" et recevoir plusieurs fois la cagnotte</td></tr>
+      <tr><td><code>startTontine()</code></td><td>Démarrer la tontine</td><td>Crée les tours, calcule les montants du pot, lance les verrous de contributions</td></tr>
+      <tr><td><code>initiateContributionLocks()</code></td><td>Déclencher les verrous de contribution</td><td>Bloque le montant de cotisation de chaque membre pour le tour courant</td></tr>
+      <tr><td><code>handleWebhook()</code></td><td>Traiter le webhook entrant</td><td>Reçoit et vérifie la notification de paiement envoyée par FedaPay</td></tr>
+      <tr><td><code>handleApproved()</code></td><td>Traiter un paiement approuvé</td><td>Crédite le wallet après confirmation positive de FedaPay</td></tr>
+      <tr><td><code>handleFailed()</code></td><td>Traiter un paiement échoué</td><td>Marque la transaction en échec, aucun crédit effectué</td></tr>
+      <tr><td><code>respondToFreeze()</code></td><td>Répondre au gel du plan</td><td>Action utilisateur : continuer (payer les arriérés) ou abandonner</td></tr>
+      <tr><td><code>calculateSchedule()</code></td><td>Calculer le calendrier</td><td>Génère toutes les dates de cotisation pour la durée du plan</td></tr>
+      <tr><td><code>addMonthNoOverflow()</code></td><td>Ajouter un mois sans débordement</td><td>Évite que le 31 janvier devienne le 3 mars (Carbon PHP)</td></tr>
+      <tr><td><code>streak</code></td><td>Séquence consécutive</td><td>Nombre de paiements effectués sans interruption (récompensé dans le score FICO)</td></tr>
+      <tr><td><code>caution_used</code></td><td>Caution utilisée</td><td>Indique si la garantie d'un membre a dû couvrir un défaut de paiement en tontine</td></tr>
+      <tr><td><code>payout_on_hold</code></td><td>Versement suspendu</td><td>Le tour de réception du membre est bloqué jusqu'à régularisation</td></tr>
+      <tr><td><code>withoutOverlapping()</code></td><td>Sans chevauchement</td><td>Empêche deux exécutions simultanées de la même tâche planifiée</td></tr>
+      <tr><td><code>OTP</code> (One-Time Password)</td><td>Code à usage unique</td><td>Code numérique à 6 chiffres envoyé par email lors de l'inscription</td></tr>
+      <tr><td><code>KYC</code> (Know Your Customer)</td><td>Vérification d'identité client</td><td>Processus réglementaire : pièce d'identité + selfie via l'API Didit</td></tr>
+      <tr><td><code>HMAC-SHA256</code></td><td>Signature cryptographique</td><td>Algorithme de hachage permettant de vérifier l'authenticité des webhooks</td></tr>
+      <tr><td><code>Full-stack</code></td><td>Développement complet</td><td>Un développeur full-stack travaille à la fois sur la partie visible (frontend) ET la partie serveur (backend) d'une application</td></tr>
+      <tr><td><code>Rate Limiting</code></td><td>Limitation du débit</td><td>Mécanisme qui empêche un utilisateur d'envoyer trop de requêtes en peu de temps (ex : 5 tentatives de connexion max par minute)</td></tr>
+      <tr><td><code>SPA</code> (Single Page Application)</td><td>Application à page unique</td><td>Application web qui ne recharge jamais la page entière : seul le contenu change, comme dans une application mobile</td></tr>
+      <tr><td><code>Bearer Token</code></td><td>Jeton d'accès</td><td>Clé secrète envoyée dans chaque requête pour prouver que l'utilisateur est connecté (comme un badge d'accès numérique)</td></tr>
+      <tr><td><code>CORS</code></td><td>Partage de ressources entre origines</td><td>Règle de sécurité du navigateur qui autorise ou bloque les échanges entre le site web et l'API selon leur adresse</td></tr>
+      <tr><td><code>race condition</code></td><td>Conflit d'accès simultané</td><td>Bug qui survient quand deux opérations se déroulent en même temps sur la même donnée (ex : deux personnes retirent le même argent simultanément)</td></tr>
+      <tr><td><code>idempotence</code></td><td>Résultat identique si répété</td><td>Une opération est idempotente si l'exécuter deux fois donne le même résultat qu'une seule fois (évite les double-débits)</td></tr>
+      <tr><td><code>PMT</code> (Payment)</td><td>Mensualité constante</td><td>Formule mathématique qui calcule le montant fixe à rembourser chaque mois pour un prêt (capital + intérêts)</td></tr>
+      <tr><td><code>credit_score</code></td><td>Score de crédit</td><td>Note entre 0 et 850 qui mesure la fiabilité financière d'un utilisateur basée sur son historique d'épargne</td></tr>
+      <tr><td><code>micro_loans</code></td><td>Table des micro-prêts</td><td>Table de la base de données qui enregistre chaque prêt accordé (montant, durée, taux, statut)</td></tr>
+      <tr><td><code>loan_repayments</code></td><td>Table des mensualités</td><td>Table qui enregistre chaque mensualité de remboursement (date d'échéance, montant dû, statut payé/en retard)</td></tr>
+      <tr><td><code>defaulted</code></td><td>En défaut de paiement</td><td>Statut d'un prêt dont le remboursement est en retard depuis plus de 7 jours — pénalise fortement le score</td></tr>
+      <tr><td><code>Webhook</code></td><td>Notification automatique</td><td>Message envoyé automatiquement par un service externe (FedaPay) pour informer Zandapay qu'un paiement a été confirmé</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 20</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     PAGE 20 — CONCLUSION
+══════════════════════════════════ -->
+<div class="page">
+  <h2 class="section">Conclusion du Chapitre IV</h2>
+  <p>
+    Ce chapitre a présenté l'ensemble des décisions de conception et d'implémentation qui
+    constituent le socle technique de la plateforme Zandapay. Plusieurs choix architecturaux
+    méritent d'être soulignés pour leur importance dans la garantie d'un système financier
+    fiable :
+  </p>
+
+  <p>
+    Premièrement, la <strong>centralisation des opérations portefeuille</strong> dans le
+    <code>WalletService</code>, couplée à l'utilisation systématique de transactions de base de
+    données et du verrouillage <code>lockForUpdate()</code> (verrou exclusif en lecture-écriture),
+    élimine toute possibilité de corruption du solde par des accès concurrents, ce qui est
+    fondamental pour une application financière.
+  </p>
+
+  <p>
+    Deuxièmement, la <strong>machine d'états</strong> des plans d'épargne garantit que chaque
+    transition (actif → gelé, gelé → annulé, etc.) respecte des règles métier strictes. Aucune
+    transition illégale n'est possible, même en cas de manipulation directe de l'API.
+  </p>
+
+  <p>
+    Troisièmement, la <strong>duplication intentionnelle de l'algorithme de calcul du
+    calendrier</strong> entre PHP et TypeScript, bien qu'impliquant une maintenance double,
+    offre une expérience utilisateur supérieure grâce à la prévisualisation instantanée et
+    garantit la cohérence absolue entre ce que l'utilisateur voit et ce qui est enregistré.
+  </p>
+
+  <p>
+    Quatrièmement, le traitement sécurisé des <strong>webhooks FedaPay</strong> via vérification
+    <strong>HMAC-SHA256</strong> (signature cryptographique) et idempotence démontre une maturité
+    dans la conception des intégrations de paiement, protégeant les utilisateurs contre toute
+    manipulation frauduleuse des confirmations de paiement.
+  </p>
+
+  <p>
+    Cinquièmement, le <strong>module de micro-crédit</strong> (section 4.15 — <code>FinancingService</code>)
+    introduit une dimension de <em>financement responsable</em> : les prêts sont accordés
+    automatiquement sur la base d'un score de fiabilité calculé à partir de l'historique réel d'épargne,
+    sans intervention humaine. La formule PMT garantit des mensualités constantes et prévisibles, tandis que
+    la commande planifiée <code>loans:check-repayments</code> surveille les remboursements chaque matin et
+    protège la plateforme contre les défauts de paiement.
+  </p>
+
+  <p>
+    Enfin, les mécanismes complémentaires présentés dans les sections 4.12 à 4.19 — à savoir le
+    <strong>flux de retrait FedaPay Payout</strong> avec double seuil de validation, le
+    <strong>système de caution et de pénalités</strong> assurant la solidarité financière dans les
+    tontines, le <strong>score de fiabilité FICO</strong> permettant d'évaluer objectivement le
+    comportement des épargnants, le <strong>module de micro-crédit</strong> récompensant les épargnants
+    assidus, le <strong>grand livre comptable</strong> (double-entry bookkeeping) garantissant l'intégrité
+    mathématique de chaque franc échangé, le <strong>moteur anti-fraude</strong> protégeant les utilisateurs
+    contre les comportements suspects, l'<strong>architecture événementielle</strong> assurant un traitement
+    asynchrone robuste des paiements, et le <strong>glossaire technique</strong> rendant le code accessible
+    aux non-initiés —
+    forment ensemble un écosystème cohérent, transparent et dissuasif vis-à-vis des comportements défaillants.
+  </p>
+
+  <p>
+    L'ensemble de ces choix techniques positionne Zandapay comme une application financière
+    robuste, sécurisée et évolutive, prête à servir les utilisateurs de l'Afrique de l'Ouest
+    dans leur démarche d'épargne collaborative numérique.
+  </p>
+
+  <hr class="section-divider" style="margin-top:30px;">
+
+  <p class="table-caption" style="margin-top:20px;font-size:11pt;">Références techniques utilisées dans ce chapitre</p>
+  <table>
+    <thead><tr><th>Référence</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Documentation Laravel 12</td><td>laravel.com/docs</td></tr>
+      <tr><td>Documentation FedaPay PHP SDK (dépôts &amp; payouts)</td><td>docs.fedapay.com</td></tr>
+      <tr><td>Documentation Zustand (gestion d'état React)</td><td>docs.pmnd.rs/zustand</td></tr>
+      <tr><td>RFC 2104 — HMAC (signature cryptographique)</td><td>tools.ietf.org/html/rfc2104</td></tr>
+      <tr><td>OWASP Top 10 — Sécurité Web</td><td>owasp.org/www-project-top-ten</td></tr>
+      <tr><td>Modèle FICO — Fair Isaac Corporation</td><td>myfico.com/credit-education</td></tr>
+      <tr><td>Documentation Didit KYC API</td><td>docs.didit.me</td></tr>
+      <tr><td>Double-entry bookkeeping — Wikipedia</td><td>en.wikipedia.org/wiki/Double-entry_bookkeeping</td></tr>
+      <tr><td>Laravel Queue &amp; Jobs — Documentation officielle</td><td>laravel.com/docs/queues</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin-top:40px;text-align:center;color:#aaa;font-size:9pt;border-top:1px solid #eee;padding-top:14px;">
+    Fin du Chapitre IV — Conception et Implémentation
+  </div>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 21</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ PAGE 22 -->
+<div class="page">
+  <h2 class="section">4.17 — Comptabilité en Partie Double (Double-Entry Bookkeeping)</h2>
+
+  <p>
+    La <strong>comptabilité en partie double</strong> est le principe fondamental de toute banque ou
+    fintech sérieuse : <em>chaque mouvement d'argent génère exactement deux écritures comptables</em>
+    — une au débit d'un compte et une au crédit d'un autre, pour le même montant. Mathématiquement,
+    cela garantit que <code>SUM(tous les débits) = SUM(tous les crédits)</code> à tout instant.
+    Si cette égalité n'est pas respectée, il y a une erreur (ou une fraude) dans le système.
+  </p>
+
+  <h3 style="margin-top:18px;font-size:12pt;color:#1a237e;">4.17.1 — Table <code>ledger_entries</code></h3>
+  <table>
+    <thead><tr><th>Colonne</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>id</code></td><td>BIGINT PK</td><td>Identifiant unique de l'écriture</td></tr>
+      <tr><td><code>user_id</code></td><td>BIGINT nullable</td><td>Utilisateur concerné (null pour comptes plateforme)</td></tr>
+      <tr><td><code>account_type</code></td><td>VARCHAR(30)</td><td>Compte interne (voir tableau des comptes)</td></tr>
+      <tr><td><code>entry_type</code></td><td>ENUM(debit, credit)</td><td>Nature de l'écriture</td></tr>
+      <tr><td><code>amount</code></td><td>BIGINT UNSIGNED</td><td>Montant en FCFA (toujours positif)</td></tr>
+      <tr><td><code>reference_id</code></td><td>VARCHAR(50)</td><td>Référence de la transaction (DEP-XXXX, WTH-XXXX…)</td></tr>
+      <tr><td><code>description</code></td><td>VARCHAR(255)</td><td>Description lisible de l'opération</td></tr>
+      <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>Horodatage (indexé pour les rapports d'audit)</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:18px;font-size:12pt;color:#1a237e;">4.17.2 — Comptes internes</h3>
+  <table>
+    <thead><tr><th>Compte (<code>account_type</code>)</th><th>Signification</th></tr></thead>
+    <tbody>
+      <tr><td><code>user_available</code></td><td>Solde disponible de l'utilisateur (visible dans le wallet)</td></tr>
+      <tr><td><code>user_locked</code></td><td>Fonds bloqués dans un plan d'épargne ou une caution</td></tr>
+      <tr><td><code>platform_transit</code></td><td>Argent en transit via FedaPay (dépôts entrants / retraits sortants)</td></tr>
+      <tr><td><code>loan_pool</code></td><td>Fonds accordés en micro-prêt par FinancingService</td></tr>
+      <tr><td><code>penalty_absorbed</code></td><td>Pénalités absorbées par la plateforme</td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:18px;font-size:12pt;color:#1a237e;">4.17.3 — Règles débit / crédit par opération</h3>
+  <table>
+    <thead><tr><th>Opération</th><th>Compte débité</th><th>Compte crédité</th></tr></thead>
+    <tbody>
+      <tr><td>Dépôt FedaPay confirmé</td><td><code>platform_transit</code></td><td><code>user_available</code></td></tr>
+      <tr><td>Alimentation plan (lock)</td><td><code>user_available</code></td><td><code>user_locked</code></td></tr>
+      <tr><td>Déblocage plan terminé (release)</td><td><code>user_locked</code></td><td><code>user_available</code></td></tr>
+      <tr><td>Retrait initié</td><td><code>user_available</code></td><td><code>platform_transit</code></td></tr>
+      <tr><td>Remboursement retrait échoué</td><td><code>platform_transit</code></td><td><code>user_available</code></td></tr>
+      <tr><td>Micro-prêt accordé</td><td><code>loan_pool</code></td><td><code>user_available</code></td></tr>
+      <tr><td>Remboursement mensualité</td><td><code>user_available</code></td><td><code>loan_pool</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:18px;font-size:12pt;color:#1a237e;">4.17.4 — Vérification d'intégrité</h3>
+  <p>
+    <code>LedgerService::verifyGlobalIntegrity()</code> calcule <code>delta = SUM(débits) − SUM(crédits)</code>.
+    Si <code>delta ≠ 0</code>, une alerte de niveau <code>CRITICAL</code> est émise dans les logs.
+    Cette méthode peut être appelée par un job de surveillance quotidien ou depuis le dashboard admin.
+  </p>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 22</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ PAGE 23 -->
+<div class="page">
+  <h2 class="section">4.18 — Moteur Anti-Fraude (FraudDetectionService)</h2>
+
+  <p>
+    Le <strong>moteur anti-fraude</strong> est un ensemble de règles métier qui s'exécute
+    <em>avant</em> chaque opération financière sensible (dépôt ou retrait), via le middleware
+    <code>RiskCheck</code>. Si une règle est violée, la requête est rejetée avec le code HTTP 422
+    et un message explicatif. Ces règles sont conçues pour être <em>transparentes</em> :
+    l'utilisateur comprend toujours pourquoi son opération est refusée.
+  </p>
+
+  <h3 style="margin-top:18px;font-size:12pt;color:#1a237e;">4.18.1 — Les 4 règles de détection</h3>
+  <table>
+    <thead><tr><th>#</th><th>Règle</th><th>Condition</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr>
+        <td style="font-weight:bold;text-align:center;">1</td>
+        <td>Velocity dépôts</td>
+        <td>&gt; 3 dépôts échoués en 1 heure</td>
+        <td>Blocage du dépôt suivant (message : « Réessayez dans 1 heure »)</td>
+      </tr>
+      <tr>
+        <td style="font-weight:bold;text-align:center;">2</td>
+        <td>Plafonds KYC</td>
+        <td>KYC non approuvé &amp; dépôt &gt; 100 000 FCFA<br>KYC non approuvé &amp; retrait &gt; 50 000 FCFA</td>
+        <td>Blocage avec invitation à compléter la vérification d'identité</td>
+      </tr>
+      <tr>
+        <td style="font-weight:bold;text-align:center;">3</td>
+        <td>Retrait suspect</td>
+        <td>Retrait &gt; 90 % du solde ET compte &lt; 7 jours</td>
+        <td>Non bloqué mais marqué <code>under_review</code> pour audit interne</td>
+      </tr>
+      <tr>
+        <td style="font-weight:bold;text-align:center;">4</td>
+        <td>Retraits répétés</td>
+        <td>≥ 3 retraits échoués en 24 heures</td>
+        <td>Suspension des retraits pendant 24 h (message clair à l'utilisateur)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:18px;font-size:12pt;color:#1a237e;">4.18.2 — Architecture du middleware RiskCheck</h3>
+  <p>
+    Le middleware est enregistré sous l'alias <code>risk</code> dans <code>bootstrap/app.php</code>
+    et reçoit un paramètre (<code>deposit</code> ou <code>withdrawal</code>) qui détermine quelles
+    règles sont vérifiées. Il est positionné sur les routes financières dans <code>routes/api.php</code> :
+  </p>
+  <pre style="background:#f5f5f5;padding:12px;border-radius:6px;font-size:9pt;line-height:1.5;border:1px solid #e0e0e0;">Route::post('/transactions/deposit',  [...])
+    ->middleware('risk:deposit');
+
+Route::post('/transactions/withdraw', [...])
+    ->middleware('risk:withdrawal');</pre>
+  <p style="margin-top:10px;">
+    Pour la Règle 3 (retrait sous surveillance), le middleware ne bloque pas la requête mais
+    injecte <code>_fraud_flag = 'under_review'</code> dans la requête via <code>$request->merge()</code>.
+    Le <code>TransactionController::withdraw()</code> lit ce flag après la création de la transaction
+    et persiste une note interne <code>[FRAUD:under_review]</code> sur l'enregistrement, garantissant
+    une trace auditables en base de données. Un log <code>WARNING</code> est également émis.
+  </p>
+
+  <h3 style="margin-top:14px;font-size:12pt;color:#1a237e;">4.18.3 — Compteurs basés sur le cache</h3>
+  <p>
+    Les règles 1 et 4 utilisent des compteurs stockés dans le cache de Laravel
+    (<code>Cache::get() / Cache::put()</code>). Chaque compteur a une durée de vie
+    (1 heure pour les dépôts, 24 heures pour les retraits) après laquelle il
+    expire automatiquement. Le cache fonctionne avec le driver <code>database</code>
+    (par défaut) ou <code>redis</code> (si disponible) sans modification du code.
+  </p>
+
+  <p>
+    Clés de cache utilisées :
+  </p>
+  <table>
+    <thead><tr><th>Clé</th><th>TTL</th><th>Règle</th></tr></thead>
+    <tbody>
+      <tr><td><code>fraud:failed_deposits:{user_id}</code></td><td>3 600 s (1 h)</td><td>Règle 1 — Velocity dépôts</td></tr>
+      <tr><td><code>fraud:failed_withdrawals:{user_id}</code></td><td>86 400 s (24 h)</td><td>Règle 4 — Suspension retraits</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 23</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ PAGE 24 -->
+<div class="page">
+  <h2 class="section">4.19 — Architecture Événementielle (Queue Jobs &amp; Events)</h2>
+
+  <h3 style="font-size:12pt;color:#1a237e;">4.19.1 — Le problème : webhook synchrone</h3>
+  <p>
+    Dans la version initiale, le traitement du webhook FedaPay était <em>synchrone</em> :
+    le contrôleur exécutait toute la logique métier (crédit wallet, mise à jour plan, envoi email)
+    pendant le délai de réponse HTTP. Cela posait deux problèmes majeurs :
+  </p>
+  <ul style="margin-left:20px;line-height:1.8;">
+    <li><strong>Race condition :</strong> si la base de données était lente, FedaPay dépassait son délai
+    (timeout) et renvoyait le même webhook — provoquant potentiellement un double crédit.</li>
+    <li><strong>Fragilité :</strong> une erreur dans l'envoi d'email ou de notification bloquait
+    la confirmation du paiement.</li>
+  </ul>
+
+  <h3 style="margin-top:16px;font-size:12pt;color:#1a237e;">4.19.2 — La solution : Job asynchrone + idempotence atomique</h3>
+  <p>
+    Le nouveau flux est le suivant :
+  </p>
+  <pre style="background:#f5f5f5;padding:12px;border-radius:6px;font-size:9pt;line-height:1.7;border:1px solid #e0e0e0;">POST /webhook/fedapay
+  → Vérification HMAC (rapide, pas de base de données)
+  → ProcessFedaPayWebhook::dispatch(eventName, payload)
+  → return 200 OK immédiatement  ← FedaPay est satisfait
+
+Queue Worker (arrière-plan) :
+  → Job::handle() : verrou Cache::add("webhook:{feda_id}", true, 600)
+  → Si verrou impossible : doublon ignoré (idempotence atomique)
+  → Sinon : crédit wallet + mise à jour transaction + notifications
+  → Retry automatique : 5 tentatives, backoff [10, 30, 60, 120, 300] s</pre>
+
+  <p>
+    <code>Cache::add()</code> est une opération atomique : avec le driver <code>database</code>,
+    c'est un <code>INSERT IGNORE</code> ; avec Redis, c'est un <code>SET NX</code>.
+    Dans les deux cas, deux Jobs concurrents ne peuvent pas passer le verrou simultanément.
+  </p>
+
+  <h3 style="margin-top:16px;font-size:12pt;color:#1a237e;">4.19.3 — Événements métier (Events &amp; Listeners)</h3>
+  <p>
+    Laravel dispose d'un système d'événements permettant de <em>découpler</em> les actions métier.
+    Zandapay utilise 3 événements qui déclenchent automatiquement des listeners enregistrés
+    dans <code>AppServiceProvider</code> :
+  </p>
+  <table>
+    <thead><tr><th>Événement</th><th>Déclenché par</th><th>Listener(s)</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>LoanDisbursed</code></td>
+        <td><code>FinancingService::apply()</code></td>
+        <td><code>SendLoanNotification</code></td>
+        <td>Notification in-app et push FCM après l'octroi d'un prêt</td>
+      </tr>
+      <tr>
+        <td><code>LoanDefaulted</code></td>
+        <td><code>FinancingService::checkOverdueRepayments()</code></td>
+        <td><code>UpdateCreditScoreOnDefault</code></td>
+        <td>Pénalise le score de crédit (−100 pts, plancher 300)</td>
+      </tr>
+      <tr>
+        <td><code>WalletCredited</code></td>
+        <td><code>WalletService::credit()</code></td>
+        <td>—</td>
+        <td>Point d'extension : abonnement possible depuis tout module futur</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:16px;font-size:12pt;color:#1a237e;">4.19.4 — Bénéfices architecturaux</h3>
+  <table>
+    <thead><tr><th>Avant (synchrone)</th><th>Après (asynchrone + events)</th></tr></thead>
+    <tbody>
+      <tr><td>FedaPay attend la réponse pendant 5–10 s</td><td>FedaPay reçoit 200 en &lt; 50 ms</td></tr>
+      <tr><td>Double crédit possible en cas de retry</td><td>Idempotence atomique via Cache::add()</td></tr>
+      <tr><td>Échec email = paiement non confirmé</td><td>Échec email = retry du Job uniquement</td></tr>
+      <tr><td>Score non mis à jour en cas de défaut</td><td>LoanDefaulted → listener automatique</td></tr>
+    </tbody>
+  </table>
+
+  <div class="footer">
+    <span class="proj">Zandapay — Conception &amp; Implémentation</span>
+    <span>Page 24</span>
+  </div>
+</div>
+
+</body>
+</html>

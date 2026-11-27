@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Zandapay — Dossier Technique de Soutenance</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<style>
+  /* ── Variables ── */
+  :root {
+    --green:  #1a6b3c;
+    --green2: #2d9653;
+    --text:   #1a1a2e;
+    --border: #d0d0d0;
+    --bg-light: #f8fffe;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+    background: #e8e8e8;
+    color: var(--text);
+  }
+
+  /* ── PAGE BASE ── */
+  .page {
+    background: white;
+    margin: 20px auto;
+    padding: 18mm 20mm 14mm;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .page.landscape { width: 297mm; min-height: 210mm; }
+  .page.portrait  { width: 210mm; min-height: 297mm; }
+
+  /* ── COVER ── */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 0;
+  }
+  .logo-circle {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, var(--green), var(--green2));
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px;
+    box-shadow: 0 8px 30px rgba(26,107,60,.35);
+  }
+  .cover h1 {
+    font-size: 38pt; font-weight: 900; color: var(--green);
+    letter-spacing: 3px; margin-bottom: 6px;
+  }
+  .cover .subtitle {
+    font-size: 13pt; color: #666; font-style: italic; margin-bottom: 36px;
+  }
+  .cover-box {
+    background: var(--bg-light);
+    border: 2.5px solid var(--green);
+    border-radius: 10px;
+    padding: 18px 50px;
+    margin-bottom: 36px;
+  }
+  .cover-box h2 { font-size: 15pt; font-weight: 700; margin-bottom: 6px; }
+  .cover-box p  { font-size: 10pt; color: #666; }
+  .badges { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 50px; }
+  .badge {
+    padding: 4px 14px; border-radius: 20px;
+    font-size: 9pt; font-weight: 600;
+  }
+  .badge-purple { background: #e1d5e7; color: #5a3a7c; }
+  .badge-blue   { background: #dae8fc; color: #1a4f85; }
+  .badge-green  { background: #d5e8d4; color: #1a6b3c; }
+  .badge-yellow { background: #fff2cc; color: #7a5c00; }
+
+  /* ── TOC ── */
+  .toc { width: 100%; border-top: 1px solid var(--border); margin-top: 10px; }
+  .toc-title {
+    font-size: 10pt; font-weight: 700; color: #555;
+    padding: 10px 0 6px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .toc-row {
+    display: flex; align-items: baseline;
+    padding: 6px 0; border-bottom: 1px dotted #d0d0d0;
+    font-size: 10pt;
+  }
+  .toc-num  { min-width: 36px; font-weight: 700; color: var(--green); }
+  .toc-name { flex: 1; }
+  .toc-dots { flex: 1; border-bottom: 1px dotted #ccc; margin: 0 8px; }
+  .toc-page { font-size: 9pt; color: #888; }
+
+  /* ── DIAGRAM PAGES ── */
+  .diag-header {
+    border-left: 5px solid var(--green);
+    padding: 4px 0 4px 14px;
+    margin-bottom: 14px;
+  }
+  .diag-header h2 {
+    font-size: 15pt; font-weight: 700; color: var(--green);
+    margin-bottom: 3px;
+  }
+  .diag-header p { font-size: 9pt; color: #888; }
+
+  .mermaid {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: hidden;
+  }
+  .mermaid svg {
+    display: block;
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  /* ── FOOTER ── */
+  .page-footer {
+    position: absolute;
+    bottom: 8mm; right: 20mm; left: 20mm;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 8pt; color: #aaa;
+    border-top: 1px solid #eee; padding-top: 4px;
+  }
+  .page-footer .proj { font-weight: 600; color: #999; }
+
+  /* ── PRINT INSTRUCTION BANNER ── */
+  .print-banner {
+    background: linear-gradient(135deg, var(--green), var(--green2));
+    color: white;
+    text-align: center;
+    padding: 20px 40px;
+    margin: 0 0 20px;
+    border-radius: 0;
+    font-family: Arial, sans-serif;
+  }
+  .print-banner h3 { font-size: 14pt; margin-bottom: 6px; }
+  .print-banner p  { font-size: 10pt; opacity: 0.9; }
+  .print-banner kbd {
+    background: white; color: var(--green);
+    padding: 2px 8px; border-radius: 4px;
+    font-weight: 700; font-size: 11pt;
+  }
+
+  /* ── PRINT CSS ── */
+  @media print {
+    body { background: white; }
+    .print-banner { display: none !important; }
+    .page { margin: 0; box-shadow: none; padding: 12mm 15mm 10mm; }
+    .page.landscape { width: 297mm; }
+    .page.portrait  { width: 210mm; }
+    @page landscape-page { size: A4 landscape; margin: 0; }
+    @page portrait-page  { size: A4 portrait;  margin: 0; }
+    .page.landscape { page: landscape-page; page-break-after: always; }
+    .page.portrait  { page: portrait-page;  page-break-after: always; }
+    .page:last-child { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<script>
+mermaid.initialize({
+  startOnLoad: true,
+  theme: 'base',
+  themeVariables: {
+    primaryColor:       '#dae8fc',
+    primaryTextColor:   '#1a1a2e',
+    primaryBorderColor: '#6c8ebf',
+    lineColor:          '#444',
+    secondaryColor:     '#d5e8d4',
+    tertiaryColor:      '#f5f5f5',
+    noteBkgColor:       '#fff9c4',
+    noteBorderColor:    '#d6b656',
+    fontSize:           '12px',
+    fontFamily:         'Calibri, Segoe UI, Arial, sans-serif'
+  },
+  flowchart:  { curve: 'linear', useMaxWidth: true, htmlLabels: true },
+  sequence:   { useMaxWidth: true, showSequenceNumbers: true, mirrorActors: false },
+  er:         { useMaxWidth: true },
+  classDiagram: { useMaxWidth: true }
+});
+</script>
+
+<!-- ════ BANNER (masqué à l'impression) ════ -->
+<div class="print-banner">
+  <h3>📄 Zandapay — Dossier Technique de Soutenance</h3>
+  <p>Appuyez sur <kbd>Ctrl + P</kbd> → <strong>Enregistrer en PDF</strong> · Cochez "Plus de paramètres" → désactivez les en-têtes/pieds de page navigateur</p>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 1 · COUVERTURE  (Portrait A4)
+════════════════════════════════════════════ -->
+<div class="page portrait cover">
+  <div class="logo-circle">
+    <span style="color:white;font-size:40px;font-weight:900;line-height:1">Z</span>
+  </div>
+  <h1>Zandapay</h1>
+  <p class="subtitle">Plateforme d'Épargne Collaborative</p>
+
+  <div class="cover-box">
+    <h2>Dossier Technique de Soutenance</h2>
+    <p>Diagrammes UML &amp; Schéma de Base de Données</p>
+  </div>
+
+  <div class="badges">
+    <span class="badge badge-purple">Laravel 12</span>
+    <span class="badge badge-blue">React / TypeScript</span>
+    <span class="badge badge-green">MySQL</span>
+    <span class="badge badge-yellow">FedaPay</span>
+  </div>
+
+  <div class="toc">
+    <div class="toc-title">Sommaire</div>
+    <div class="toc-row"><span class="toc-num">1</span><span class="toc-name">Diagramme de Cas d'Utilisation</span><span class="toc-dots"></span><span class="toc-page">p. 2</span></div>
+    <div class="toc-row"><span class="toc-num">2</span><span class="toc-name">Diagramme de Classes</span><span class="toc-dots"></span><span class="toc-page">p. 3</span></div>
+    <div class="toc-row"><span class="toc-num">3</span><span class="toc-name">Schéma Relationnel de Base de Données</span><span class="toc-dots"></span><span class="toc-page">p. 4</span></div>
+    <div class="toc-row"><span class="toc-num">4.1</span><span class="toc-name">Séquence — Inscription &amp; Vérification OTP</span><span class="toc-dots"></span><span class="toc-page">p. 5</span></div>
+    <div class="toc-row"><span class="toc-num">4.2</span><span class="toc-name">Séquence — Connexion avec 2FA</span><span class="toc-dots"></span><span class="toc-page">p. 6</span></div>
+    <div class="toc-row"><span class="toc-num">4.3</span><span class="toc-name">Séquence — Dépôt via FedaPay</span><span class="toc-dots"></span><span class="toc-page">p. 7</span></div>
+    <div class="toc-row"><span class="toc-num">4.4</span><span class="toc-name">Séquence — Création Cotisation Individuelle</span><span class="toc-dots"></span><span class="toc-page">p. 8</span></div>
+    <div class="toc-row"><span class="toc-num">4.5</span><span class="toc-name">Séquence — Gel Automatique du Plan</span><span class="toc-dots"></span><span class="toc-page">p. 9</span></div>
+    <div class="toc-row"><span class="toc-num">4.6</span><span class="toc-name">Séquence — Création &amp; Démarrage Tontine</span><span class="toc-dots"></span><span class="toc-page">p. 10</span></div>
+    <div class="toc-row"><span class="toc-num">4.7</span><span class="toc-name">Séquence — Retrait de Fonds Disponibles</span><span class="toc-dots"></span><span class="toc-page">p. 11</span></div>
+    <div class="toc-row"><span class="toc-num">4.8</span><span class="toc-name">Séquence — Score de Crédit Comportemental</span><span class="toc-dots"></span><span class="toc-page">p. 12</span></div>
+    <div class="toc-row"><span class="toc-num">4.9</span><span class="toc-name">Séquence — Exclusion d'un Membre de Tontine</span><span class="toc-dots"></span><span class="toc-page">p. 13</span></div>
+    <div class="toc-row"><span class="toc-num">4.10</span><span class="toc-name">Séquence — Micro-crédit (FinancingService)</span><span class="toc-dots"></span><span class="toc-page">p. 14</span></div>
+  </div>
+
+  <div style="margin-top:auto;padding-top:30px;font-size:9pt;color:#bbb;">Mars 2026</div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 1 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 2 · CAS D'UTILISATION  (Paysage A4)
+════════════════════════════════════════════ -->
+<div class="page landscape">
+  <div class="diag-header">
+    <h2>1. Diagramme de Cas d'Utilisation</h2>
+    <p>Acteurs : Utilisateur · Administrateur · FedaPay &nbsp;|&nbsp; Relations : association, «include», «extend»</p>
+  </div>
+
+  <div class="mermaid">
+flowchart LR
+    classDef actor fill:#dae8fc,stroke:#6c8ebf,color:#000,font-weight:bold,rx:6
+    classDef adminActor fill:#d5e8d4,stroke:#82b366,color:#000,font-weight:bold,rx:6
+    classDef fedaActor fill:#ffe6cc,stroke:#d6b656,color:#000,font-weight:bold,rx:6
+    classDef uc fill:#fff,stroke:#888,color:#222,rx:30
+
+    U(["👤 Utilisateur"]):::actor
+    ADM(["🔑 Administrateur"]):::adminActor
+    FP(["💳 FedaPay"]):::fedaActor
+
+    subgraph AUTH["🔐 Authentification"]
+        a1(["S'inscrire"]):::uc
+        a2(["Vérifier OTP"]):::uc
+        a3(["Se connecter"]):::uc
+        a4(["Activer 2FA"]):::uc
+        a5(["Réinitialiser mdp"]):::uc
+    end
+    subgraph PORT["💰 Portefeuille"]
+        p1(["Déposer des fonds"]):::uc
+        p2(["Retirer des fonds"]):::uc
+        p3(["Consulter le solde"]):::uc
+        p4(["Voir l'historique"]):::uc
+    end
+    subgraph COT["📅 Cotisation Individuelle"]
+        c1(["Créer plan d'épargne"]):::uc
+        c2(["Alimenter un plan"]):::uc
+        c3(["Annuler un plan"]):::uc
+        c4(["Reprendre plan gelé"]):::uc
+        c5(["Consulter calendrier"]):::uc
+    end
+    subgraph TON["👥 Tontine Groupe"]
+        t1(["Créer une tontine"]):::uc
+        t2(["Inviter membres"]):::uc
+        t3(["Rejoindre via token"]):::uc
+        t4(["Définir ordre rotation"]):::uc
+        t5(["Démarrer la tontine"]):::uc
+        t6(["Contribuer au tour"]):::uc
+        t7(["Exclure un membre"]):::uc
+    end
+    subgraph NOTIF["🔔 Notifications"]
+        n1(["Recevoir alertes"]):::uc
+        n2(["Marquer comme lu"]):::uc
+    end
+    subgraph PROFIL["🪪 Profil & Sécurité"]
+        pr1(["Vérifier identité KYC"]):::uc
+        pr2(["Consulter score analytique"]):::uc
+        pr3(["Exporter rapport PDF"]):::uc
+        pr4(["Supprimer mon compte RGPD"]):::uc
+        pr5(["Consulter score de crédit"]):::uc
+        pr6(["Demander un micro-crédit"]):::uc
+        pr7(["Rembourser une mensualité"]):::uc
+    end
+    subgraph ADMIN["⚙️ Administration"]
+        ad1(["Gérer utilisateurs"]):::uc
+        ad2(["Gérer plans"]):::uc
+        ad3(["Logs d'audit"]):::uc
+        ad4(["Approuver retraits"]):::uc
+        ad5(["Voir anomalies"]):::uc
+        ad6(["Voir analytics utilisateur"]):::uc
+        ad7(["Exporter rapport analytique PDF"]):::uc
+    end
+
+    U --> a1 & a3 & a5
+    U --> p1 & p2 & p3 & p4
+    U --> c1 & c2 & c3 & c4 & c5
+    U --> t1 & t2 & t3 & t4 & t5 & t6
+    U --> n1 & n2
+    U --> pr1 & pr2 & pr3 & pr4 & pr5 & pr6 & pr7
+    ADM --> a3 & ad1 & ad2 & ad3 & ad4 & ad5 & ad6 & ad7
+    ADM --> t7
+    p1 -->|"«initie»"| FP
+    FP -->|"«callback»"| p1
+    a1 -.->|"«include»"| a2
+    a3 -.->|"«extend»"| a4
+    c1 -.->|"«include»"| c2
+    t1 -.->|"«include»"| t2
+    t4 -.->|"«include»"| t5
+    pr1 -.->|"«extend»"| pr2
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 2 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 3 · DIAGRAMME DE CLASSES  (Paysage A4)
+════════════════════════════════════════════ -->
+<div class="page landscape">
+  <div class="diag-header">
+    <h2>2. Diagramme de Classes</h2>
+    <p>Modèles Eloquent principaux · Attributs clés · Relations (HasOne, HasMany, BelongsTo)</p>
+  </div>
+
+  <div class="mermaid">
+classDiagram
+    direction LR
+
+    class User {
+        +int id
+        +string name
+        +string email
+        +string phone_hash
+        +enum role : user|admin
+        +bool is_active
+        +bool two_factor_enabled
+        +string kyc_status
+        +string kyc_session_id
+        +string profile_photo_path
+        +string last_login_ip
+        +normalizePhone(phone) string
+        +plans() HasMany
+        +wallet() HasOne
+        +transactions() HasMany
+        +notifications() HasMany
+    }
+    class Wallet {
+        +int id
+        +int user_id
+        +int available_balance
+        +int locked_balance
+        +getTotalBalance() int
+        +user() BelongsTo
+        +transactions() HasMany
+    }
+    class Plan {
+        +int id
+        +int user_id
+        +string name
+        +enum type : individual|group
+        +enum status
+        +decimal contribution_amount
+        +decimal target_amount
+        +enum frequency
+        +enum weekend_mode
+        +date withdrawal_date
+        +date unlock_date
+        +int missed_contributions_count
+        +isTontine() bool
+        +isUnlocked() bool
+        +progressPercentage() float
+    }
+    class PlanMember {
+        +int id
+        +int plan_id
+        +int user_id
+        +enum status
+        +enum role
+        +int number_of_hands
+        +int rotation_order
+        +enum caution_status
+    }
+    class Transaction {
+        +int id
+        +int user_id
+        +int wallet_id
+        +int plan_id
+        +enum type
+        +int amount
+        +int balance_before
+        +int balance_after
+        +enum status
+        +string reference_id
+    }
+    class ContributionSchedule {
+        +int id
+        +int plan_id
+        +date expected_date
+        +time expected_time
+        +bool is_completed
+        +bool is_excluded
+        +isLate() bool
+        +daysLate() int
+    }
+    class TontineTurn {
+        +int id
+        +int plan_id
+        +int turn_number
+        +int receiver_id
+        +decimal expected_amount
+        +decimal collected_amount
+        +enum status
+        +allMembersContributed() bool
+        +startCollection()
+        +complete()
+    }
+    class Notification {
+        +int id
+        +int user_id
+        +enum type
+        +string title
+        +bool is_read
+        +json data
+    }
+    class AuditLog {
+        +int id
+        +int user_id
+        +string action
+        +string ip_address
+        +json target_data
+    }
+
+    User "1" --> "1" Wallet : possède
+    User "1" --> "0..*" Plan : crée
+    User "1" --> "0..*" Transaction : effectue
+    User "1" --> "0..*" Notification : reçoit
+    User "1" --> "0..*" AuditLog : génère
+    Plan "1" --> "0..*" PlanMember : contient
+    Plan "1" --> "0..*" Transaction : lie
+    Plan "1" --> "0..*" ContributionSchedule : génère
+    Plan "1" --> "0..*" TontineTurn : organise
+    Wallet "1" --> "0..*" Transaction : enregistre
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 3 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 4 · SCHÉMA BDD  (Paysage A4)
+════════════════════════════════════════════ -->
+<div class="page landscape">
+  <div class="diag-header">
+    <h2>3. Schéma Relationnel de Base de Données</h2>
+    <p>13 tables · PK = clé primaire · FK = clé étrangère · UK = contrainte unique · Les champs KYC et credit_score sont dans la table users · micro_loans + loan_repayments pour le système de micro-crédit</p>
+  </div>
+
+  <div class="mermaid">
+erDiagram
+    users {
+        bigint id PK
+        varchar email UK
+        text phone "chiffré"
+        varchar phone_hash UK
+        enum role "user|admin"
+        boolean is_active
+        boolean two_factor_enabled
+        varchar kyc_status "not_started|pending|approved|rejected"
+        varchar kyc_session_id "nullable"
+        smallint credit_score "0-850, défaut 500"
+        timestamp credit_score_updated_at "nullable"
+        boolean credit_unlock_notified "notif micro-crédit envoyée"
+        varchar profile_photo_path "nullable"
+        timestamp deleted_at
+    }
+    wallets {
+        bigint id PK
+        bigint user_id FK
+        int available_balance
+        int locked_balance
+    }
+    plans {
+        bigint id PK
+        bigint user_id FK
+        enum type "individual|group"
+        enum status "active|pending|completed|closed|frozen|cancelled"
+        decimal contribution_amount
+        decimal target_amount
+        enum frequency "daily|weekly|monthly"
+        date withdrawal_date
+        date unlock_date
+        int missed_contributions_count
+        timestamp deleted_at
+    }
+    plan_members {
+        bigint id PK
+        bigint plan_id FK
+        bigint user_id FK
+        enum status "pending|joined|active|invited"
+        enum role "admin|member"
+        int number_of_hands
+        int rotation_order
+        enum caution_status "none|paid|locked|released"
+    }
+    transactions {
+        bigint id PK
+        bigint user_id FK
+        bigint wallet_id FK
+        bigint plan_id FK
+        enum type "deposit|withdrawal|lock|release|cotisation"
+        int amount
+        int balance_before
+        int balance_after
+        enum status "pending|completed|failed"
+        varchar reference_id UK
+    }
+    contribution_schedule {
+        bigint id PK
+        bigint plan_id FK
+        bigint transaction_id FK
+        date expected_date
+        time expected_time
+        boolean is_completed
+        boolean is_excluded
+    }
+    tontine_turns {
+        bigint id PK
+        bigint plan_id FK
+        bigint receiver_id FK
+        int turn_number
+        decimal expected_amount
+        decimal collected_amount
+        date scheduled_date
+        enum status "pending|collecting|completed|failed"
+    }
+    tontine_contributions {
+        bigint id PK
+        bigint plan_id FK
+        bigint turn_id FK
+        bigint member_id FK
+        decimal expected_amount
+        decimal paid_amount
+        enum status "pending|completed|failed"
+    }
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        enum type "info|success|warning|error"
+        varchar title
+        boolean is_read
+    }
+    audit_logs {
+        bigint id PK
+        bigint user_id FK
+        varchar action
+        varchar ip_address
+        json target_data
+    }
+    messages {
+        bigint id PK
+        bigint plan_id FK
+        bigint user_id FK
+        text content
+    }
+
+    users ||--|| wallets : "possède"
+    users ||--o{ plans : "crée"
+    users ||--o{ transactions : "effectue"
+    users ||--o{ plan_members : "participe"
+    users ||--o{ notifications : "reçoit"
+    users ||--o{ audit_logs : "génère"
+    users ||--o{ messages : "envoie"
+    users ||--o{ micro_loans : "demande"
+    micro_loans {
+        bigint id PK
+        bigint user_id FK
+        int amount "montant emprunté FCFA"
+        tinyint duration_months "1, 2 ou 3"
+        decimal monthly_rate "taux % par mois"
+        int monthly_payment "mensualité calculée"
+        int total_to_repay "total à rembourser"
+        enum status "active|completed|defaulted"
+        varchar credit_tier "Or|Platine|Diamant"
+    }
+    loan_repayments {
+        bigint id PK
+        bigint loan_id FK
+        bigint user_id FK
+        tinyint installment_number "numéro de mensualité"
+        int amount_due "montant dû"
+        date due_date "date limite"
+        int amount_paid "montant payé"
+        timestamp paid_at "nullable"
+        enum status "pending|paid|late|missed"
+    }
+    plans ||--o{ plan_members : "contient"
+    plans ||--o{ transactions : "concerne"
+    plans ||--o{ contribution_schedule : "génère"
+    plans ||--o{ tontine_turns : "organise"
+    plans ||--o{ tontine_contributions : "collecte"
+    plans ||--o{ messages : "héberge"
+    wallets ||--o{ transactions : "enregistre"
+    tontine_turns ||--o{ tontine_contributions : "rassemble"
+    transactions ||--o| contribution_schedule : "valide"
+    micro_loans ||--o{ loan_repayments : "génère"
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 4 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 5 · SÉQUENCE 4.1 — INSCRIPTION OTP  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.1 — Inscription &amp; Vérification OTP</h2>
+    <p>Création de compte · Envoi OTP par email · Activation du wallet</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+    participant DB as Base de données
+    participant M as Service Mail
+
+    U->>F: Remplit le formulaire (nom, email, téléphone, mdp)
+    F->>API: POST /api/auth/register
+    API->>DB: Vérifie unicité email & phone_hash
+    alt Déjà existant
+        API-->>F: 422 — Email ou téléphone déjà utilisé
+        F-->>U: Message d'erreur
+    else Nouveau
+        API->>DB: INSERT users (is_active=false, otp_code, otp_expires_at)
+        API->>M: sendOtp(email, code 6 chiffres, valable 5 min)
+        M-->>U: Email avec code OTP
+        API-->>F: 201 — OTP envoyé
+        F-->>U: Page de vérification OTP
+    end
+
+    U->>F: Saisit le code OTP reçu
+    F->>API: POST /api/auth/verify-otp {email, code}
+    API->>DB: Vérifie otp_code & otp_expires_at
+    alt Code invalide ou expiré
+        API-->>F: 422 — Code invalide
+        F-->>U: Erreur + option renvoi
+    else Code valide
+        API->>DB: UPDATE users SET is_active=true, email_verified_at=now()
+        API->>DB: INSERT wallets (user_id, available_balance=0, locked_balance=0)
+        API-->>F: 200 — Token Sanctum + données user
+        F->>F: Stocke le token
+        F-->>U: Redirige vers le Dashboard
+    end
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 5 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 6 · SÉQUENCE 4.2 — CONNEXION 2FA  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.2 — Connexion avec Double Authentification (2FA)</h2>
+    <p>Login · Détection nouvel appareil · Code 2FA par email</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+    participant DB as Base de données
+    participant M as Service Mail
+
+    U->>F: Email + Mot de passe
+    F->>API: POST /api/auth/login
+    API->>DB: Recherche user par email ou phone_hash
+    alt Introuvable ou inactif
+        API-->>F: 401 — Identifiants invalides
+    else Trouvé & actif
+        API->>API: Vérifie Hash::check(password)
+        API->>DB: UPDATE last_login_ip, last_login_user_agent, last_login_at
+        opt Nouvel appareil détecté
+            Note over API,M: defer() — après envoi de la réponse
+            API->>M: NewLoginAlertMail (IP, User-Agent)
+        end
+        alt 2FA activé
+            API-->>F: 200 — {two_factor_required: true}
+            API->>M: Code 2FA (10 min, throttle 3/min)
+            M-->>U: Email avec code 2FA
+            F-->>U: Page saisie code 2FA
+            U->>F: Saisit le code
+            F->>API: POST /api/auth/2fa/verify {code}
+            API->>DB: Vérifie two_factor_code & two_factor_expires_at
+            alt Code invalide (throttle 5/min)
+                API-->>F: 422 — Code invalide
+            else Code valide
+                API->>DB: createToken(user)
+                API-->>F: 200 — Token Sanctum + user
+                F-->>U: Dashboard
+            end
+        else 2FA désactivé
+            API->>DB: createToken(user)
+            API-->>F: 200 — Token Sanctum + user
+            F-->>U: Dashboard
+        end
+    end
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 6 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 7 · SÉQUENCE 4.3 — DÉPÔT FEDAPAY  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.3 — Dépôt de Fonds via FedaPay</h2>
+    <p>Initiation · Passerelle Mobile Money · Callback + Webhook (double sécurité)</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+    participant DB as Base de données
+    participant FEDA as FedaPay
+
+    U->>F: Saisit le montant à déposer
+    F->>API: POST /api/transactions/deposit {amount, phone, method}
+    API->>DB: INSERT transactions (status=pending, expires_at=+30min)
+    API->>FEDA: Crée transaction FedaPay (amount, customer, callback_url)
+    FEDA-->>API: {feda_id, payment_url}
+    API->>DB: INSERT feda_transactions (feda_id, status=pending)
+    API-->>F: {payment_url}
+    F-->>U: Redirige vers FedaPay (Mobile Money)
+
+    U->>FEDA: Confirme paiement (Moov / MTN / Celtiis)
+
+    FEDA->>API: GET /api/transactions/callback?id=feda_id
+    API->>FEDA: Vérifie statut via API FedaPay
+    alt Paiement réussi
+        API->>DB: UPDATE transactions SET status=completed
+        API->>DB: UPDATE feda_transactions SET status=completed
+        API->>DB: UPDATE wallets SET available_balance += amount
+        API->>DB: INSERT notifications (success, "Dépôt confirmé")
+        API-->>F: Redirige /wallet?success=true
+        F-->>U: Confirmation dépôt
+    else Paiement échoué
+        API->>DB: UPDATE transactions SET status=failed
+        API-->>F: Redirige /wallet?error=true
+    end
+
+    Note over FEDA,API: POST /api/webhook/fedapay — confirmation double sécurité (idempotent)
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 7 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 8 · SÉQUENCE 4.4 — CRÉATION COTISATION  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.4 — Création d'une Cotisation Individuelle</h2>
+    <p>Validation des règles métier · Génération du calendrier · Limites : 3 plans actifs max</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+    participant CS as CotisationService
+    participant DB as Base de données
+
+    U->>F: Remplit le formulaire (fréquence, montant, durée, dates)
+    F->>API: POST /api/cotisations {name, frequency, amount, dates, weekend_mode}
+    API->>CS: validateCreation(data, user)
+    Note right of CS: Montants autorisés :<br/>daily: 500 – 50 000 FCFA<br/>weekly: 5 000 – 500 000 FCFA<br/>monthly: 10 000 – 1 000 000 FCFA
+    Note right of CS: Durées min/max, MAX 3 plans actifs
+    alt Validation échouée
+        CS-->>API: Erreurs
+        API-->>F: 422 — {errors}
+        F-->>U: Messages d'erreur
+    else Validation OK
+        API->>CS: createPlan(data, user)
+        CS->>DB: INSERT plans (status=active, expected_contributions=N)
+        CS->>CS: calculateSchedule(plan)
+        loop Pour chaque date de cotisation
+            CS->>CS: Applique règles week-end (7j7 / lun_ven / lun_sam)
+            CS->>CS: addMonthNoOverflow() — évite overflow mois courts
+            CS->>DB: INSERT contribution_schedule (expected_date, expected_time)
+        end
+        API-->>F: 201 — {plan, schedule}
+        F-->>U: Plan créé — page détails avec calendrier
+    end
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 8 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 9 · SÉQUENCE 4.5 — GEL DU PLAN  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.5 — Cotisation en Retard → Gel Automatique &amp; Décision</h2>
+    <p>Tolérance : daily=1j · weekly=3j · monthly=7j · Décision : reprendre ou abandonner</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    participant CRON as Scheduler Laravel
+    participant CS as CotisationService
+    participant DB as Base de données
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+
+    CRON->>CS: checkLateContributions() [tâche planifiée]
+    CS->>DB: Requête schedules en retard (expected_date < now, is_completed=false)
+
+    loop Pour chaque plan en retard
+        CS->>DB: missed_contributions_count++
+        alt Seuil de tolérance dépassé ET plan non gelé
+            CS->>DB: UPDATE plans SET status=frozen, frozen_at=now()
+            CS->>DB: INSERT notifications (warning, "Cotisations manquées — Plan gelé")
+        else En dessous du seuil
+            CS->>DB: INSERT notifications (warning, "Retard détecté")
+        end
+    end
+
+    U->>F: Ouvre l'application
+    F->>API: GET /api/dashboard
+    API-->>F: {late_contributions:[...], plans:[{status:frozen}]}
+    F-->>U: Alerte rouge — Plan gelé
+
+    U->>F: Clique sur le plan gelé
+    F-->>U: Modal — Continuer ou Abandonner ?
+
+    alt Décision : Reprendre
+        F->>API: POST /cotisations/{id}/freeze-response {decision:continue}
+        API->>CS: handleFreezeResponse(plan, continue)
+        CS->>DB: UPDATE plans SET status=active, frozen_at=null, missed_count=0
+        CS->>DB: INSERT notifications (success, "Plan réactivé")
+        API-->>F: 200 — Plan réactivé
+        F-->>U: Plan de nouveau actif
+    else Décision : Abandonner
+        F->>API: POST /cotisations/{id}/freeze-response {decision:abandon}
+        API->>CS: handleFreezeResponse(plan, abandon)
+        CS->>DB: UPDATE plans SET status=cancelled
+        CS->>DB: INSERT notifications (info, "Plan annulé")
+        API-->>F: 200 — Plan annulé
+        F-->>U: Plan clôturé
+    end
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 9 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 10 · SÉQUENCE 4.6 — TONTINE  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.6 — Création &amp; Démarrage d'une Tontine</h2>
+    <p>Invitation (token 7j) · Caution bloquée en portefeuille · Rotation verrouillée avant démarrage</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor ADM as Créateur (Admin)
+    actor MBR as Membre Invité
+    participant F as Frontend
+    participant API as API Laravel
+    participant TS as TontineService
+    participant WS as WalletService
+    participant DB as Base de données
+
+    ADM->>F: Crée tontine (montant, nb membres, caution, fréquence)
+    F->>API: POST /api/tontines
+    API->>DB: INSERT plans (type=group, status=pending)
+    API->>DB: INSERT plan_members (role=admin, status=active)
+
+    ADM->>F: Invite membre par téléphone
+    F->>API: POST /api/tontines/{id}/invite {phone}
+    TS->>DB: INSERT plan_members (status=invited, token=uuid, expires +7j)
+
+    MBR->>F: Clique sur le lien d'invitation
+    F->>API: POST /api/tontines/join/{token}
+    TS->>WS: lock(user, plan_id, caution_amount, "Caution tontine")
+    WS->>DB: UPDATE wallets SET locked_balance += caution
+    TS->>DB: UPDATE plan_members SET status=active, caution_status=locked
+
+    ADM->>F: Définit l'ordre (drag & drop)
+    F->>API: POST /api/tontines/{id}/set-order {order:[user_ids]}
+    API->>DB: UPDATE plan_members SET rotation_order=N
+    ADM->>F: Verrouille l'ordre
+    F->>API: POST /api/tontines/{id}/lock-order
+    API->>DB: UPDATE plans SET rotation_order_locked=true
+
+    ADM->>F: Lance la tontine
+    F->>API: POST /api/tontines/{id}/start
+    loop Pour chaque membre (ordre de rotation)
+        TS->>DB: INSERT tontine_turns (turn_number, receiver_id, scheduled_date)
+        TS->>DB: INSERT tontine_contributions pour chaque autre membre
+    end
+    API->>DB: UPDATE plans SET status=active
+    API-->>F: 200 — Tontine démarrée · Tours planifiés créés
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 10 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 11 · SÉQUENCE 4.7 — RETRAIT  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.7 — Retrait de Fonds Disponibles</h2>
+    <p>Vérification unlock_date · lockForUpdate() sur le wallet · Validation par l'administrateur</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+    participant WS as WalletService
+    participant DB as Base de données
+    actor ADM as Administrateur
+    participant M as Service Mail
+
+    U->>F: Consulte le Dashboard — Fonds Disponibles
+    F->>API: GET /api/dashboard
+    API->>DB: Plans avec unlock_date <= today()
+    API-->>F: {upcoming_withdrawals: [{plan_id, amount, is_unlocked:true}]}
+    F-->>U: Carte "Libéré" — Retirer maintenant
+
+    U->>F: Clique "Retirer maintenant"
+    F->>API: POST /api/transactions/withdraw {plan_id, amount, method}
+    API->>DB: Vérifie plans.unlock_date <= now()
+    API->>DB: Vérifie wallets.available_balance >= amount
+    alt Conditions non remplies
+        API-->>F: 422 — Fonds non encore disponibles
+        F-->>U: Message d'erreur
+    else Conditions remplies
+        WS->>DB: lockForUpdate() sur wallet
+        WS->>DB: UPDATE wallets SET available_balance -= amount
+        WS->>DB: INSERT transactions (type=withdrawal, status=pending)
+        API->>DB: UPDATE plans SET status=closed
+        API->>DB: INSERT notifications (info, "Retrait en cours")
+        API-->>F: 200 — Demande enregistrée
+        F-->>U: Confirmation — en attente de validation
+
+        ADM->>API: POST /api/admin/withdrawals/{id}/approve
+        API->>DB: UPDATE transactions SET status=completed
+        API->>M: Notifie l'utilisateur (retrait validé)
+        M-->>U: Email — Retrait confirmé · Montant reçu
+        F-->>U: Notification "Retrait effectué ✓"
+    end
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 11 / 14</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 12 · SÉQUENCE 4.8 — SCORE DE CRÉDIT  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.8 — Score de Crédit Comportemental (0 – 850)</h2>
+    <p>Idée : chaque nuit, l'application note le comportement de l'utilisateur comme une école note ses élèves. Plus tu paies à l'heure, plus ton score monte. À 600 points, tu décroches le droit au micro-crédit.</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    participant CRON as Scheduler (chaque nuit à 2h)
+    participant CMD as Commande score:compute
+    participant SVC as AnalyticsService
+    participant DB as Base de données
+    participant NOTIF as NotificationService
+    actor U as Utilisateur
+
+    CRON->>CMD: Lance score:compute automatiquement
+    CMD->>DB: Récupère tous les utilisateurs actifs
+
+    loop Pour chaque utilisateur
+        CMD->>SVC: computeAndPersistCreditScore(user)
+        Note right of SVC: Calcule le score (0–850) basé sur :<br/>· % cotisations payées à l'heure (40%)<br/>· % de cotisations réellement faites (40%)<br/>· Régularité dans les tontines (20%)<br/>· Bonus fidélité : ancienneté, streak, plans complétés
+        SVC->>DB: UPDATE users SET credit_score = nouveauScore
+
+        alt Score atteint 600+ pour la PREMIÈRE fois
+            SVC->>NOTIF: Envoie notif "Micro-crédit débloqué !"
+            NOTIF->>DB: INSERT notifications (success, titre + message)
+            NOTIF-->>U: Email + notification in-app
+            SVC->>DB: UPDATE users SET credit_unlock_notified = true
+            Note over U: L'utilisateur reçoit une alerte verte<br/>et peut faire une demande de micro-crédit
+        end
+    end
+
+    U->>SVC: Consulte la page Analyse (GET /api/analytics/me)
+    SVC-->>U: Retourne credit_score, palier (Bronze→Diamant), micro_credit_unlocked
+    Note over U: La jauge affiche le score en temps réel.<br/>Bandeau vert si micro-crédit débloqué.<br/>Barre de progression vers 600 sinon.
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 12 / 14</span>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     PAGE 13 · SÉQUENCE 4.9 — EXCLUSION MEMBRE  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.9 — Exclusion d'un Membre d'une Tontine</h2>
+    <p>Idée : si un membre ne joue plus le jeu, l'admin peut le retirer du groupe. On lui rend 90% de sa caution (la mise de départ). Les 10% restants sont retenus comme pénalité. Le groupe continue sans lui.</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor ADM as Admin de la tontine
+    participant F as Frontend React
+    participant API as API Laravel
+    participant TS as TontineService
+    participant WS as WalletService
+    participant DB as Base de données
+    actor MBR as Membre exclu
+
+    ADM->>F: Clique sur "Exclure" à côté du membre
+    F-->>ADM: Modal de confirmation — rappelle la pénalité 10%
+    ADM->>F: Confirme l'exclusion
+    F->>API: POST /api/tontines/{id}/members/{memberId}/exclude
+
+    API->>DB: Vérifie que l'appelant est admin de la tontine
+    alt Pas admin
+        API-->>F: 403 — Accès refusé
+    else Admin confirmé
+        API->>TS: excludeMember(plan, membre, admin)
+
+        Note right of TS: Vérifications avant d'agir :<br/>1. Interdit si le membre a déjà reçu son tour<br/>2. Interdit si c'est le récepteur du tour en cours<br/>3. Interdit si moins de 2 membres actifs resteraient
+
+        alt Condition bloquante détectée
+            TS-->>API: Erreur explicite
+            API-->>F: 422 — Message d'erreur
+            F-->>ADM: Alerte rouge
+        else Tout est OK
+            TS->>WS: release(membre, 90% caution) → argent dans solde disponible
+            TS->>DB: Décrémente 10% restants du solde bloqué
+            TS->>DB: INSERT transactions (type=penalty, montant=10%)
+            TS->>DB: UPDATE plan_members SET status=excluded
+            TS->>TS: recalculateRemainingTurns(plan)
+            Note right of TS: Recalcule l'ordre des tours<br/>pour les membres restants
+            TS->>DB: INSERT notification → membre exclu
+            TS->>DB: INSERT notifications → autres membres (info)
+            TS->>DB: INSERT audit_log (action=tontine_member_excluded)
+            API-->>F: 200 — Membre exclu avec succès
+            F-->>ADM: Confirmation verte — liste mise à jour
+            DB-->>MBR: Notification "Vous avez été exclu + 90% caution remboursée"
+        end
+    end
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 13 / 14</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 14 · SÉQUENCE 4.10 — MICRO-CRÉDIT  (Portrait)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.10 — Micro-crédit basé sur l'historique d'épargne (FinancingService)</h2>
+    <p>Idée : imagine que tu épargnes régulièrement pendant 6 mois. Zandapay regarde ce que tu as mis de côté et te propose d'emprunter une partie. Plus ton score est bon, plus tu peux emprunter et moins tu paies d'intérêts. Tu rembourses chaque mois depuis ton portefeuille — comme un loyer, mais pour rembourser un prêt.</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor U as Utilisateur
+    participant F as Frontend React
+    participant API as API Laravel
+    participant FS as FinancingService
+    participant WS as WalletService (wallet)
+    participant DB as Base de données
+    participant NOTIF as Notifications
+
+    Note over U,DB: ── ÉTAPE 1 : L'utilisateur vérifie s'il peut emprunter ──
+    U->>F: Ouvre la page "Micro-crédit"
+    F->>API: GET /api/financing/eligibility
+    API->>FS: getEligibility(user)
+    FS->>DB: Somme les transactions "lock" des 6 derniers mois (épargne réelle)
+    Note right of FS: Règles par palier du credit score :<br/>Or (500-649) → 30% de l'épargne, taux 3%/mois<br/>Platine (650-749) → 50%, taux 2%/mois<br/>Diamant (750+) → 70%, taux 1%/mois
+    FS-->>API: eligible, plafond, taux, palier
+    API-->>F: {eligible: true, max_amount: 30 000, monthly_rate: 2, credit_tier: Platine}
+    F-->>U: Affiche le slider de montant + durée (1, 2 ou 3 mois)
+
+    Note over U,DB: ── ÉTAPE 2 : L'utilisateur simule son prêt ──
+    U->>F: Choisit 20 000 FCFA sur 2 mois
+    F->>API: POST /api/financing/simulate {amount: 20000, duration: 2, rate: 2}
+    API->>FS: simulate(20000, 2, 2.0)
+    Note right of FS: Formule PMT = P × r / (1-(1+r)^-n)<br/>= 20000 × 0.02 / (1-1.02^-2)<br/>= 10 200 FCFA/mois
+    FS-->>API: {monthly_payment: 10200, total: 20400, intérêts: 400}
+    API-->>F: Tableau de remboursement avec dates
+    F-->>U: Aperçu : 10 200 FCFA × 2 mois = 20 400 FCFA au total
+
+    Note over U,DB: ── ÉTAPE 3 : L'utilisateur confirme sa demande ──
+    U->>F: Clique "Confirmer la demande"
+    F->>API: POST /api/financing/apply {amount: 20000, duration_months: 2}
+    API->>FS: apply(user, 20000, 2)
+    FS->>DB: INSERT micro_loans (status=active, monthly_payment=10200)
+    FS->>DB: INSERT loan_repayments × 2 (mois 1 et mois 2, status=pending)
+    FS->>WS: Crédite 20 000 FCFA sur le wallet de l'utilisateur
+    WS->>DB: UPDATE wallets SET available_balance += 20000
+    FS->>NOTIF: "Prêt accordé ! 20 000 FCFA ajoutés à votre portefeuille"
+    API-->>F: 201 — prêt créé avec calendrier
+    F-->>U: Affiche le prêt en cours + calendrier des mensualités
+
+    Note over U,DB: ── ÉTAPE 4 : L'utilisateur rembourse chaque mois ──
+    U->>F: Clique "Rembourser" sur la mensualité du mois 1
+    F->>API: POST /api/financing/repay/{repaymentId}
+    API->>FS: repay(user, repayment)
+    FS->>WS: Débite 10 200 FCFA du wallet
+    WS->>DB: UPDATE wallets SET available_balance -= 10200
+    FS->>DB: UPDATE loan_repayments SET status=paid, paid_at=now()
+    FS->>NOTIF: "Mensualité 1/2 payée : 10 200 FCFA"
+    API-->>F: 200 — remboursement enregistré
+    F-->>U: Barre de progression : 50% remboursé
+
+    Note over U,DB: ── CHAQUE MATIN À 9H : vérification automatique ──
+    participant CRON as Scheduler (9h00)
+    CRON->>FS: checkOverdueRepayments()
+    FS->>DB: Cherche les remboursements non payés dont la date est dépassée
+    FS->>DB: UPDATE loan_repayments SET status=late
+    FS->>NOTIF: Alerte orange "Remboursement en retard"
+    Note right of FS: Si retard > 7 jours →<br/>UPDATE micro_loans SET status=defaulted<br/>+ notification rouge "Prêt en défaut"
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 14 / 17</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 15 · COMPTABILITÉ EN PARTIE DOUBLE (LedgerService)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.17 — Comptabilité en Partie Double (LedgerService)</h2>
+    <p>Imagine un grand livre de comptes où chaque mouvement d'argent est noté deux fois : une fois "argent parti" (débit) et une fois "argent reçu" (crédit). La somme des deux colonnes doit toujours être égale. Si ce n'est pas le cas, il y a une erreur ou une fraude quelque part. C'est le même principe qu'une vraie banque.</p>
+  </div>
+  <div class="mermaid">
+flowchart TD
+    subgraph ops["Opérations WalletService / FinancingService"]
+        DEP["Dépôt FedaPay confirmé\nWalletService::credit()"]
+        LOCK["Alimentation plan\nWalletService::lock()"]
+        REL["Déblocage plan terminé\nWalletService::release()"]
+        WTH["Retrait initié\nWalletService::initiateWithdrawal()"]
+        RFD["Remboursement retrait échoué\nWalletService::refundFailedWithdrawal()"]
+        LOAN["Micro-prêt accordé\nFinancingService::apply()"]
+        RPY["Remboursement mensualité\nFinancingService::repay()"]
+    end
+
+    subgraph ledger["Grand Livre — ledger_entries (double-entry)"]
+        direction LR
+        PT["platform_transit\n(transit FedaPay)"]
+        UA["user_available\n(solde disponible)"]
+        UL["user_locked\n(fonds bloqués)"]
+        LP["loan_pool\n(fonds prêtés)"]
+    end
+
+    subgraph invariant["Invariant comptable vérifié en permanence"]
+        INV["SUM(débits) = SUM(crédits)\nLedgerService::verifyGlobalIntegrity()"]
+    end
+
+    DEP  -->|"DÉBIT platform_transit"| PT
+    DEP  -->|"CRÉDIT user_available"| UA
+    LOCK -->|"DÉBIT user_available"| UA
+    LOCK -->|"CRÉDIT user_locked"| UL
+    REL  -->|"DÉBIT user_locked"| UL
+    REL  -->|"CRÉDIT user_available"| UA
+    WTH  -->|"DÉBIT user_available"| UA
+    WTH  -->|"CRÉDIT platform_transit"| PT
+    RFD  -->|"DÉBIT platform_transit"| PT
+    RFD  -->|"CRÉDIT user_available"| UA
+    LOAN -->|"DÉBIT loan_pool"| LP
+    LOAN -->|"CRÉDIT user_available"| UA
+    RPY  -->|"DÉBIT user_available"| UA
+    RPY  -->|"CRÉDIT loan_pool"| LP
+
+    ledger --> invariant
+
+    style ops fill:#e8f5e9,stroke:#388e3c
+    style ledger fill:#e3f2fd,stroke:#1976d2
+    style invariant fill:#fff3e0,stroke:#f57c00
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 15 / 17</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 16 · MOTEUR ANTI-FRAUDE (FraudDetectionService)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.18 — Moteur Anti-Fraude (FraudDetectionService + RiskCheck)</h2>
+    <p>Avant chaque dépôt ou retrait, un "gardien" vérifie 4 règles de sécurité : est-ce que l'utilisateur a eu trop d'échecs récents ? Son identité est-elle vérifiée pour ce montant ? Son compte est-il trop récent pour un si gros retrait ? Si une règle est violée, l'opération est bloquée ou mise sous surveillance.</p>
+  </div>
+  <div class="mermaid">
+flowchart TD
+    REQ["Requête dépôt / retrait\nPOST /transactions/deposit\nPOST /transactions/withdraw"]
+
+    MW["Middleware RiskCheck\nrisk:deposit ou risk:withdrawal"]
+
+    R1{"Règle 1\n&gt; 3 dépôts échoués\nen 1 heure ?"}
+    R2D{"Règle 2 — KYC dépôt\nNon vérifié &amp;\nmontant &gt; 100 000 FCFA ?"}
+    R2W{"Règle 2 — KYC retrait\nNon vérifié &amp;\nmontant &gt; 50 000 FCFA ?"}
+    R3{"Règle 3 — Suspect\nRetrait &gt; 90% solde\n&amp; compte &lt; 7 jours ?"}
+    R4{"Règle 4 — Suspension\n≥ 3 retraits échoués\nen 24 heures ?"}
+
+    BLK1["❌ 422 Bloqué\nRéessayez dans 1 heure"]
+    BLK2D["❌ 422 Bloqué\nComplétez votre KYC\npour dépasser 100 000 F"]
+    BLK2W["❌ 422 Bloqué\nComplétez votre KYC\npour retirer plus de 50 000 F"]
+    FLAG["⚠️ Marqué under_review\nPasse, mais noté pour audit"]
+    BLK4["❌ 422 Bloqué\nRetraits suspendus 24 h"]
+    OK["✅ Opération autorisée\n→ Contrôleur"]
+
+    REQ --> MW
+    MW --> R1
+    R1 -->|Oui| BLK1
+    R1 -->|Non, dépôt| R2D
+    R1 -->|Non, retrait| R4
+    R4 -->|Oui| BLK4
+    R4 -->|Non| R2W
+    R2D -->|Oui| BLK2D
+    R2D -->|Non| OK
+    R2W -->|Oui| BLK2W
+    R2W -->|Non| R3
+    R3 -->|Oui| FLAG
+    R3 -->|Non| OK
+    FLAG --> OK
+
+    style REQ fill:#f3e5f5,stroke:#7b1fa2
+    style MW fill:#e8eaf6,stroke:#3949ab
+    style BLK1 fill:#ffebee,stroke:#c62828
+    style BLK2D fill:#ffebee,stroke:#c62828
+    style BLK2W fill:#ffebee,stroke:#c62828
+    style BLK4 fill:#ffebee,stroke:#c62828
+    style FLAG fill:#fff8e1,stroke:#f9a825
+    style OK fill:#e8f5e9,stroke:#2e7d32
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 16 / 17</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     PAGE 17 · ARCHITECTURE ÉVÉNEMENTIELLE (Queue + Events)
+════════════════════════════════════════════ -->
+<div class="page portrait">
+  <div class="diag-header">
+    <h2>4.19 — Architecture Événementielle (Queue Jobs &amp; Events)</h2>
+    <p>Imaginez que FedaPay sonne à la porte pour confirmer un paiement. Avant, on le faisait entrer et on traitait tout en sa présence (lent). Maintenant, on prend juste sa lettre, on répond "Reçu !" en 50 millisecondes, et on traite la lettre tranquillement en cuisine. Si le traitement échoue, on réessaie automatiquement jusqu'à 5 fois.</p>
+  </div>
+  <div class="mermaid">
+sequenceDiagram
+    actor FP as FedaPay
+    participant TC as TransactionController
+    participant Q as Queue (database)
+    participant JOB as ProcessFedaPayWebhook
+    participant CACHE as Cache (atomique)
+    participant WS as WalletService
+    participant DB as Base de données
+    participant NOTIF as Notifications
+
+    Note over FP,NOTIF: ── AVANT (synchrone — problème) ──
+    FP->>TC: POST /webhook/fedapay
+    TC->>DB: Crédite wallet... (5-10 secondes)
+    TC-->>FP: 200 OK  ←  Timeout possible → retry FedaPay → double crédit !
+
+    Note over FP,NOTIF: ── APRÈS (asynchrone + idempotence) ──
+    FP->>TC: POST /webhook/fedapay
+    TC->>TC: Vérifie signature HMAC-SHA256
+    TC->>Q: dispatch(ProcessFedaPayWebhook)
+    TC-->>FP: 200 OK immédiat (< 50 ms)  ✓ FedaPay satisfait
+
+    Note over Q,NOTIF: ── Queue Worker traite le Job en arrière-plan ──
+    Q->>JOB: handle(WalletService, NotificationService)
+    JOB->>CACHE: Cache::add("webhook:FEDA-001", true, 600)
+    alt Verrou obtenu (première exécution)
+        CACHE-->>JOB: true → continuer
+        JOB->>DB: lockForUpdate() → Transaction pending
+        JOB->>WS: credit(user, amount, fedaId)
+        WS->>DB: UPDATE wallet + INSERT ledger_entries (2 lignes)
+        JOB->>DB: UPDATE transaction status=completed
+        JOB->>NOTIF: push notification + email
+    else Verrou refusé (doublon)
+        CACHE-->>JOB: false → doublon ignoré ✓
+    end
+
+    Note over Q,NOTIF: ── En cas d'erreur : retry automatique ──
+    JOB--xQ: Exception → retry dans 10s, 30s, 60s, 120s, 300s (max 5 fois)
+
+    Note over FP,NOTIF: ── Événements métier découplés ──
+    WS->>WS: event(new WalletCredited)
+    DB->>DB: event(new LoanDisbursed) → SendLoanNotification
+    DB->>DB: event(new LoanDefaulted) → UpdateCreditScoreOnDefault (-100 pts)
+  </div>
+  <div class="page-footer">
+    <span class="proj">Zandapay — Dossier Technique</span>
+    <span>Page 17 / 17</span>
+  </div>
+</div>
+
+
+<script>
+/* ── Auto-fit : redimensionne les SVG Mermaid pour tenir dans la page ── */
+function fitDiagrams() {
+  document.querySelectorAll('.page').forEach(function(page) {
+    var mermaidDiv = page.querySelector('.mermaid');
+    if (!mermaidDiv) return;
+    var svg = mermaidDiv.querySelector('svg');
+    if (!svg) return;
+
+    /* Lire les dimensions naturelles depuis le viewBox */
+    var vb = svg.getAttribute('viewBox');
+    if (!vb) return;
+    var p = vb.trim().split(/[\s,]+/).map(Number);
+    var vbW = p[2], vbH = p[3];
+    if (!vbW || !vbH || vbW <= 0 || vbH <= 0) return;
+
+    /* Espace disponible dans la page */
+    var headerEl = page.querySelector('.diag-header');
+    var footerEl = page.querySelector('.page-footer');
+    var headerH = headerEl ? headerEl.getBoundingClientRect().height + 16 : 0;
+    var footerH = footerEl ? footerEl.getBoundingClientRect().height + 16 : 0;
+    var availH = page.clientHeight - headerH - footerH - 24;
+    var availW = mermaidDiv.clientWidth - 8;
+
+    if (availH <= 0 || availW <= 0) return;
+
+    /* Calcul du meilleur ajustement (contain) */
+    var aspect = vbW / vbH;
+    var fitH = availW / aspect;   /* hauteur si on remplit toute la largeur */
+
+    var finalW, finalH;
+    if (fitH <= availH) {
+      finalW = availW;
+      finalH = fitH;
+    } else {
+      finalH = availH;
+      finalW = availH * aspect;
+    }
+
+    svg.setAttribute('width',  Math.floor(finalW) + 'px');
+    svg.setAttribute('height', Math.floor(finalH) + 'px');
+    svg.style.margin = '0 auto';
+  });
+}
+
+window.addEventListener('load', function() {
+  setTimeout(fitDiagrams, 600);
+  setTimeout(fitDiagrams, 1500);
+  setTimeout(fitDiagrams, 3500);
+});
+window.addEventListener('resize', fitDiagrams);
+</script>
+
+</body>
+</html>

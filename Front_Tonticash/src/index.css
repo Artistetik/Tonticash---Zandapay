@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* Zandapay Light Theme - Eco-Wealth */
+    --background: 210 40% 98%;
+    /* Slate 50 */
+    --foreground: 222 47% 11%;
+    /* Slate 950 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 147 68% 33%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 40% 96%;
+    /* Slate 100 */
+    --secondary-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 210 40% 96%;
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 222 47% 11%;
+
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 147 68% 33%;
+
+    --radius: 1rem;
+
+    --sidebar-background: 210 40% 98%;
+    --sidebar-foreground: 222 47% 11%;
+    --sidebar-primary: 147 68% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 47% 11%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 147 68% 33%;
+
+    /* Custom gradients (Based on Logo.png) */
+    --gradient-wealth: linear-gradient(135deg, #1B8F50 0%, #167545 100%);
+    --gradient-wealth-soft: linear-gradient(135deg, rgba(27, 143, 80, 0.1) 0%, rgba(22, 117, 69, 0.05) 100%);
+    --glow-emerald: 0 8px 32px rgba(27, 143, 80, 0.2);
+  }
+
+  .dark {
+    /* Zandapay Dark Theme - OLED Pure Black */
+    --background: 0 0% 0%;
+    /* #000000 — Noir pur OLED */
+    --foreground: 0 0% 93%;
+    /* #EDEDED — Blanc doux, moins fatigant */
+
+    --card: 0 0% 5%;
+    /* #0D0D0D — Séparation subtile des cartes */
+    --card-foreground: 0 0% 93%;
+
+    --popover: 0 0% 5%;
+    --popover-foreground: 0 0% 93%;
+
+    --primary: 147 68% 33%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 9%;
+    /* #171717 */
+    --secondary-foreground: 0 0% 93%;
+
+    --muted: 0 0% 9%;
+    --muted-foreground: 0 0% 58%;
+    /* #949494 — gris lisible */
+
+    --accent: 0 0% 11%;
+    /* #1C1C1C */
+    --accent-foreground: 0 0% 93%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 8%;
+
+    --border: 0 0% 14%;
+    /* #242424 */
+    --input: 0 0% 9%;
+    --ring: 147 68% 33%;
+
+    --sidebar-background: 0 0% 0%;
+    /* Même que background */
+    --sidebar-foreground: 0 0% 88%;
+    --sidebar-primary: 147 68% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 9%;
+    --sidebar-accent-foreground: 0 0% 93%;
+    --sidebar-border: 0 0% 12%;
+    --sidebar-ring: 147 68% 33%;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/70 dark:bg-black/40 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-lg;
+  }
+
+  .glass-morphism {
+    @apply backdrop-blur-xl bg-opacity-60 border border-opacity-20;
+  }
+
+  .bento-grid {
+    @apply grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 p-6;
+  }
+
+  .btn-wealth {
+    @apply bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-6 py-2 rounded-full transition-all duration-300 shadow-md hover:shadow-emerald-500/20 hover:-translate-y-0.5 active:translate-y-0;
+  }
+
+  .bg-gradient-wealth {
+    background: var(--gradient-wealth);
+  }
+
+  .bg-adaptive {
+    @apply bg-white dark:bg-black;
+  }
+
+  .text-adaptive {
+    @apply text-slate-900 dark:text-slate-100;
+  }
+
+  .border-adaptive {
+    @apply border-slate-200 dark:border-slate-800;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Theme ripple animation */
+@keyframes theme-ripple {
+  0% {
+    transform: scale(0);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+/* Form error styles */
+.form-error {
+  @apply text-destructive text-sm mt-1 animate-fade-in;
+}
+
+/* Input error state */
+.input-error {
+  @apply border-destructive ring-destructive/20;
+}

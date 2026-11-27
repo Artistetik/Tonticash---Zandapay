@@ -1,0 +1,35 @@
+*.log
+.DS_Store
+
+# ─── Variables d'environnement (clés API, DB, secrets) ───────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Credentials & clés privées ──────────────────────────────────────────────
+# Firebase Service Account JSON
+storage/app/firebase-credentials.json
+storage/app/*-firebase-adminsdk-*.json
+# Autres fichiers de credentials JSON
+*.credentials.json
+*-service-account.json
+
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+Homestead.json
+Homestead.yaml
+Thumbs.db
